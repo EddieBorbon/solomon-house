@@ -45,7 +45,7 @@ export function GalleryPublisher() {
   const [searchQuery, setSearchQuery] = useState('');
   const [levelFilter, setLevelFilter] = useState('ALL');
   const [licenseFilter, setLicenseFilter] = useState('ALL');
-  const [selectedWorkId, setSelectedWorkId] = useState<string | null>('frag-moscu-01');
+  const [selectedWorkId, setSelectedWorkId] = useState<string | null>(null);
   const [colTitle, setColTitle] = useState('');
   const [colCurator, setColCurator] = useState('');
   const [colText, setColText] = useState('');
@@ -492,9 +492,7 @@ export function GalleryPublisher() {
                 </div>
                 <button
                   onClick={() =>
-                    exportFragmentAsCommunitySample(
-                      selectedWork?.id ?? 'frag-moscu-01'
-                    )
+                    selectedWork && exportFragmentAsCommunitySample(selectedWork.id)
                   }
                   className="w-full rounded-lg border border-emerald-500/40 bg-emerald-950/40 py-1.5 text-[10px] font-medium text-emerald-200 hover:bg-emerald-900/50"
                 >

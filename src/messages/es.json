@@ -553,9 +553,9 @@
     "editorSintesisTitle": "EDITOR_DE_SÍNTESIS_TONE_JS"
   },
   "noSelection": {
-    "selectObject": "SELECT_OBJECT",
-    "clickToEdit": "CLICK_ANY_SOUND_OBJECT_OR_EFFECT_ZONE_TO_EDIT",
-    "objectsAppear": "OBJECTS_APPEAR_IN_3D_SCENE"
+    "selectObject": "SELECCIONA_UN_OBJETO",
+    "clickToEdit": "HAZ_CLIC_EN_UN_OBJETO_SONORO_O_UNA_ZONA_DE_EFECTO_PARA_EDITARLO",
+    "objectsAppear": "LOS_OBJETOS_APARECEN_EN_LA_ESCENA_3D"
   },
   "transformEditor": {
     "title": "Transform",
@@ -834,7 +834,7 @@
     "polar": "POLAR",
     "random": "RANDOM",
     "figure8": "FIGURE8",
-    "spiral": "SPIRAL",
+    "spiral": "ESPIRAL",
     "parametrosBasicos": "004_PARÁMETROS_BÁSICOS",
     "radio": "RADIO:",
     "velocidad": "VELOCIDAD:",
@@ -1022,7 +1022,9 @@
       "filterSustain": "Nivel de sostenimiento del filtro. Controla el nivel mantenido mientras el filtro está activo.",
       "filterRelease": "Tiempo de liberación del filtro. Controla qué tan rápido se desactiva el filtro.",
       "resonanceQ": "Factor Q de resonancia del filtro. Controla la intensidad del pico en la frecuencia de corte."
-    }
+    },
+    "decay": "Decaimiento",
+    "metalSynthParameters": "Parámetros de MetalSynth"
   },
   "curriculum": {
     "title": "Decálogo del Arquitecto Sonoro",
@@ -1107,7 +1109,12 @@
     "itemsShort": "elem.",
     "deleteGridTitle": "Eliminar esta cuadrícula",
     "customCoordLabel": "Coordenada personalizada (X, Y, Z) y Tamaño:",
-    "createOrGoTo": "+ Crear / Ir a Cuadrícula"
+    "createOrGoTo": "+ Crear / Ir a Cuadrícula",
+    "gridsInScene": "Cuadrículas en Escena",
+    "items": "elem.",
+    "deleteGrid": "Eliminar esta cuadrícula",
+    "customCoord": "Coordenada personalizada (X, Y, Z) y Tamaño",
+    "createOrGo": "Crear / Ir a Cuadrícula"
   },
   "integratedTools": {
     "open": "Abrir ▸",
@@ -1180,7 +1187,54 @@
     "saveSvgBtn": "🎨 Dibujo SVG",
     "openFileBtn": "📂 Abrir Archivo",
     "viewWebGallery": "🏛 Ver Galería Web",
-    "supportProject": "♥ Apoyar Proyecto"
+    "supportProject": "♥ Apoyar Proyecto",
+    "level1Name": "Modo 1 · Básico (Iniciación)",
+    "level2Name": "Modo 2 · Intermedio (Espacio y Eco)",
+    "level3Name": "Modo 3 · Avanzado (Diseño Sonoro)",
+    "level4Name": "Modo 4 · Estudio Completo (Sin Límites)",
+    "level1Desc": "Para empezar paso a paso: muestra solo controles esenciales (nota, volumen y forma básica) con hasta 6 objetos y sin efectos.",
+    "level2Desc": "Suma síntesis FM, percusión y zonas de efectos espaciales (eco y reverberación) con hasta 12 objetos.",
+    "level3Desc": "Habilita todos los sintetizadores, todas las zonas de efectos y el control completo de envolventes y filtros.",
+    "level4Desc": "Todas las funciones activas: permite arrastrar tus propios archivos de audio (samples), síntesis granular, Csound y hasta 36 objetos.",
+    "openAction": "Abrir ▸",
+    "readAction": "Leer ▸",
+    "playAction": "Jugar ▸",
+    "viewAction": "Ver ▸",
+    "configAction": "Configurar ▸",
+    "learningTitle": "🎓 APRENDIZAJE Y ACOMPAÑANTE",
+    "companionTitle": "🌱 Músico Acompañante (Jardinero)",
+    "companionOn": "ACTIVO (Apagar)",
+    "companionOff": "APAGADO (Encender)",
+    "companionDesc": "Escucha las figuras que pones en el mapa y crea automáticamente nuevas figuras para acompañarte (imitando o haciendo contrapunto).",
+    "companionConfig": "Configurar estilo del acompañante",
+    "rolesTitle": "🎼 Roles y Turnos para Tocar en Grupo",
+    "rolesDesc": "Asigna quién lleva el ritmo, la armonía o el espacio y usa un reloj de fases para ensayar.",
+    "guideTitle": "📚 Guía de Estudio (10 Lecciones)",
+    "guideDesc": "Explicaciones breves sobre cómo funciona el sonido en 3D, los timbres y la composición.",
+    "earTrainingTitle": "🎯 Entrenamiento de Oído (Juegos)",
+    "earTrainingDesc": "Ponte audífonos y adivina desde qué dirección suena un objeto o qué instrumento es.",
+    "progressTitle": "📊 Mi Progreso y Estadísticas",
+    "progressDesc": "Revisa cuántas figuras, efectos y herramientas has probado durante tu sesión.",
+    "viewAndSoundTitle": "👁️ VISTA DEL MAPA Y SONIDO 3D",
+    "floorCirclesTitle": "〰 Círculos de Alcance en el Piso",
+    "floorCirclesDesc": "Dibuja anillos en el suelo debajo de cada figura para ver hasta dónde llega su sonido.",
+    "bloomTitle": "✨ Halo de Brillo y Viñeta",
+    "bloomDesc": "Añade resplandor a los objetos. Mantenlo apagado si prefieres el mapa blanco totalmente nítido.",
+    "on": "ENCENDIDO",
+    "off": "APAGADO",
+    "vrCameraTitle": "Realidad Virtual y Cámara (Opcional):",
+    "vrCameraDesc": "Usa Casco VR si tienes un visor conectado (ej. Meta Quest), o Fondo Transparente para quitar el fondo blanco.",
+    "vrHeadset": "🥽 Casco VR",
+    "studioTitle": "⏺ GRABACIÓN, GALERÍA Y CONEXIONES",
+    "filesTitle": "Guardar o Abrir tu Mapa en tu Computadora:",
+    "filesDesc": "Descarga un archivo con tus objetos para continuar después o compartirlo:",
+    "saveSession": "💾 Guardar Sesión",
+    "saveMap": "📄 Guardar Mapa",
+    "drawSvg": "🎨 Dibujo SVG",
+    "openFile": "📂 Abrir Archivo",
+    "transparentBg": "📲 Fondo Transparente",
+    "yes": "SÍ",
+    "no": "NO"
   },
   "modals": {
     "scoreTitle": "Organización de Sesión en Grupo (Roles, Turnos y Reloj)",

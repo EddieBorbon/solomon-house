@@ -120,7 +120,7 @@ export function GridsSubpanel() {
       {/* Cuadrícula activa y visibilidad */}
       <div className="mb-2 flex items-center justify-between p-2 border border-gray-700 bg-zinc-950 text-xs font-mono">
         <div>
-          <span className="text-gray-400">{t('gridsSubpanel.active')}: </span>
+          <span className="text-gray-400">{t('gridsSubpanel.active')} </span>
           <span className="text-emerald-400 font-bold">
             ({activeCoords[0]}, {activeCoords[1]}, {activeCoords[2]})
           </span>

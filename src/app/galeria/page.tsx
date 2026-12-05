@@ -24,7 +24,7 @@ export default function GalleryIndexPage() {
   const [levelFilter, setLevelFilter] = useState('ALL');
   const [licenseFilter, setLicenseFilter] = useState('ALL');
   const [selectedId, setSelectedId] = useState<string>(
-    archiveState.fragments[0]?.id ?? 'frag-moscu-01'
+    archiveState.fragments[0]?.id ?? ''
   );
 
   useEffect(() => {

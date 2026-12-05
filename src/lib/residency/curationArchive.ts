@@ -141,160 +141,18 @@ export interface CurationArchiveState {
   hybridRemoteNodesCount: number;
 }
 
-function makeSeedFragment(
-  id: string,
-  title: string,
-  authors: string[],
-  roomId: string,
-  dateIso: string,
-  level: LevelId,
-  tags: string[],
-  description: string,
-  license: CreativeCommonsLicense,
-  inMs: number,
-  outMs: number,
-  freqs: number[]
-): CuratedFragmentItem {
-  const baseScore = buildTopologicalScore({ title });
-  const events: SessionEvent[] = freqs.map((f, idx) => ({
-    id: `${id}-ev-${idx}`,
-    t: inMs + Math.round(((outMs - inMs) * idx) / Math.max(1, freqs.length)),
-    timestamp: dateIso,
-    type: idx === 0 ? 'create' : 'trigger',
-    entityType: 'soundObject',
-    entityId: `seed-obj-${idx}`,
-    author: { id: authors[idx % authors.length] || 'P-anon', role: 'user' },
-    layer: idx % 2 === 0 ? 'texture' : 'gesture',
-    position: [(idx - 1) * 2.5, 1.2 + idx * 0.6, (idx % 2) * 2],
-    objectType: idx % 2 === 0 ? 'sphere' : 'icosahedron',
-    params: { frequency: f, waveform: idx % 2 === 0 ? 'sine' : 'triangle', volume: 0.7 },
-  }));
 
-  const mockSession: CasaSessionV2 = {
-    format: 'solomon-house/session-v2',
-    version: '2.0.0',
-    exportedAt: dateIso,
-    metadata: {
-      title,
-      roomId,
-      level,
-      durationMs: Math.max(5000, outMs - inMs),
-      startedAt: dateIso,
-      consentGrantedAt: dateIso,
-      anonymized: true,
-      participants: authors.map((a) => ({
-        anonymousId: a,
-        role: 'user',
-        layer: 'texture',
-        regionCode: 'INTL',
-        joinedAtMs: 0,
-      })),
-    },
-    initialSnapshot: baseScore,
-    events,
-    markers: [],
-  };
+// Sin datos de ejemplo: aquí solo aparece lo que la comunidad publica de verdad.
+const INITIAL_FRAGMENTS: CuratedFragmentItem[] = [];
 
-  const report = analyzeSessionMusicology(mockSession);
-  const svg = generateTemporalGraphicScoreSvg(mockSession);
-
-  return {
-    id,
-    kind: 'fragment',
-    title,
-    authors,
-    roomId,
-    dateIso,
-    level,
-    tags,
-    description,
-    license,
-    inMs,
-    outMs,
-    snapshot: baseScore,
-    events,
-    musicologicalSummary: {
-      pitchSystem: report.pitchSystem.classification,
-      periodicityIndex: report.rhythm.periodicityIndex,
-      meanSpectralCentroidHz: report.timbre.meanSpectralCentroidHz,
-      humanSharePct: report.agency.humanSharePct,
-    },
-    graphicScoreSvg: svg,
-    attributionChain: [
-      {
-        workId: id,
-        title,
-        authors,
-        dateIso,
-        license,
-        changeSummary: 'Grabación original de sesión telemática.',
-      },
-    ],
-  };
-}
-
-const INITIAL_FRAGMENTS: CuratedFragmentItem[] = [
-  makeSeedFragment(
-    'frag-moscu-01',
-    'Fragmento I · Campanas Espectrales Moscú–CDMX',
-    ['P-ru01a4', 'P-mx01c9', 'AGENTE-JARDINERO'],
-    'sala-moscu-2025',
-    '2025-11-14',
-    'N3',
-    ['espectral', 'campanas', 'transcontinental', 'moscú'],
-    'Sección de clímax de 90 segundos donde los icosaedros metálicos convergen hacia una fundamental de 110 Hz.',
-    'CC-BY-SA-4.0',
-    30_000,
-    120_000,
-    [110, 220, 330, 550, 770]
-  ),
-  makeSeedFragment(
-    'frag-diaspora-02',
-    'Fragmento II · Deriva Granular de la Diáspora Latinoamericana',
-    ['P-co01b2', 'P-ar02d8', 'P-mx03f1'],
-    'sala-diaspora-sur',
-    '2026-01-20',
-    'N4',
-    ['diáspora', 'microtonal', 'cadáver-exquisito', 'textura'],
-    'Superposición de tres capas asíncronas sobre muestras vocales y anillos dodecaédricos.',
-    'CC-BY-4.0',
-    15_000,
-    105_000,
-    [146.8, 185.0, 233.1, 311.1, 415.3]
-  ),
-  makeSeedFragment(
-    'frag-china-03',
-    'Fragmento III · Polirritmia Pentatónica Nanjing–UNAM',
-    ['P-cn01e7', 'P-cn02a3', 'P-mx01c9'],
-    'sala-pacifico-nanjing',
-    '2026-02-08',
-    'N2',
-    ['china', 'pentatónico', 'polirritmia', 'cuerdas'],
-    'Diálogo por turnos entre toros Karplus-Strong y esferas FM bajo latencia trans-pacífica compensada.',
-    'CC-BY-NC-SA-4.0',
-    0,
-    75_000,
-    [130.81, 146.83, 164.81, 196.0, 220.0, 261.63]
-  ),
-];
-
-const INITIAL_COLLECTIONS: CuratedCollection[] = [
-  {
-    id: 'col-cartografias-2026',
-    title: 'Cartografías Telemáticas: Tres Casos de Estudio (2025–2026)',
-    curatorName: 'Curaduría Colectiva Casa de Salomón',
-    curatorialText:
-      'Selección antológica que reúne los momentos de mayor cohesión tímbrica y espacial de los talleres realizados con participantes en Moscú, la diáspora latinoamericana y China.',
-    createdAtIso: '2026-11-01',
-    fragmentIds: ['frag-moscu-01', 'frag-diaspora-02', 'frag-china-03'],
-  },
-];
+// Sin datos de ejemplo: aquí solo aparece lo que la comunidad publica de verdad.
+const INITIAL_COLLECTIONS: CuratedCollection[] = [];
 
 export const useCurationArchiveStore = create<CurationArchiveState>(() => ({
   fragments: INITIAL_FRAGMENTS,
   collections: INITIAL_COLLECTIONS,
   activeAttributionChain: [],
-  concertPlaylistIds: ['frag-moscu-01', 'frag-diaspora-02', 'frag-china-03'],
+  concertPlaylistIds: [],
   activeConcertIndex: 0,
   multichannelMode: 'stereo_binaural',
   projectionCleanViewMode: false,

@@ -118,6 +118,12 @@ export default function SupportPage() {
             ⬇ Descargar Paquete Curricular e Informe de Impacto (JSON)
           </button>
           <div className="space-y-2">
+            {FEDERATED_INTERNATIONAL_NODES.length === 0 && (
+              <p className="text-xs text-gray-500">
+                Todavía no hay escuelas ni instituciones federadas. Si tu institución quiere
+                alojar un nodo, escríbenos.
+              </p>
+            )}
             {FEDERATED_INTERNATIONAL_NODES.map((node) => (
               <div
                 key={node.id}

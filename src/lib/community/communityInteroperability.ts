@@ -177,47 +177,13 @@ export interface CommunityInteroperabilityState {
   scheduledInternationalSessions: InternationalSessionSlot[];
 }
 
-const INITIAL_EVALUATIONS: CollectiveEvaluationResponse[] = [
-  {
-    id: 'eval-moscu-1',
-    participantAlias: 'Participante Moscú A',
-    workshopName: 'Taller Transcontinental Moscú–CDMX',
-    submittedAtIso: '2025-11-14T19:45:00Z',
-    listeningQuality: 5,
-    collaborativeAgency: 4,
-    spatialCoherence: 5,
-    perceivedDifficulty: 2,
-    openReflection:
-      'La negociación sin palabras mediante zonas de reverberación permitió construir una catedral espectral compartida.',
-  },
-  {
-    id: 'eval-diaspora-1',
-    participantAlias: 'Participante Diáspora Sur',
-    workshopName: 'Ensamble Diáspora Latinoamericana',
-    submittedAtIso: '2026-01-20T21:10:00Z',
-    listeningQuality: 5,
-    collaborativeAgency: 5,
-    spatialCoherence: 4,
-    perceivedDifficulty: 2,
-    openReflection:
-      'El modo cadáver exquisito sonoro nos dio tiempo para escuchar con calma antes de intervenir.',
-  },
-];
+// Sin respuestas de ejemplo: solo se muestran las que registran participantes reales.
+const INITIAL_EVALUATIONS: CollectiveEvaluationResponse[] = [];
 
 export const useCommunityInteroperabilityStore = create<CommunityInteroperabilityState>(
   () => ({
     evaluations: INITIAL_EVALUATIONS,
-    peerComments: [
-      {
-        id: 'comm-1',
-        authorAlias: 'P-mx01c9',
-        tMs: 32000,
-        comment:
-          'En el segundo 32 la entrada del icosaedro abrió el registro agudo que faltaba.',
-        linkedMarkerId: 'marker-seed-1',
-        createdAtIso: '2026-11-01T18:00:00Z',
-      },
-    ],
+    peerComments: [],
 
     midi: {
       inputs: [],

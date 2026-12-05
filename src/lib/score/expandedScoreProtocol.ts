@@ -375,7 +375,7 @@ export const useExpandedScoreStore = create<ExpandedScoreState>(() => ({
       roomType: 'quartet',
       level: 2,
       quotaMax: 4,
-      enrolledCount: 3,
+      enrolledCount: 0,
       isEnrolled: false,
     },
     {
@@ -386,7 +386,7 @@ export const useExpandedScoreStore = create<ExpandedScoreState>(() => ({
       roomType: 'invite',
       level: 3,
       quotaMax: 8,
-      enrolledCount: 5,
+      enrolledCount: 0,
       isEnrolled: true,
     },
     {
@@ -397,28 +397,11 @@ export const useExpandedScoreStore = create<ExpandedScoreState>(() => ({
       roomType: 'open',
       level: 4,
       quotaMax: 16,
-      enrolledCount: 9,
+      enrolledCount: 0,
       isEnrolled: false,
     },
   ],
-  affinityGroups: [
-    {
-      id: 'aff-1',
-      name: 'Ensamble Espectral UNAM–Nanjing',
-      focusTag: 'Síntesis FM y Microtonalidad',
-      memberIds: ['P-local', 'P-cn01a8', 'P-cn02c1'],
-      completedSessionsCount: 6,
-      lastSessionIso: '2026-10-28',
-    },
-    {
-      id: 'aff-2',
-      name: 'Red Sur de Improvisación Espacial',
-      focusTag: 'Polirritmia Orbital y Granular',
-      memberIds: ['P-local', 'P-co01f2', 'P-ar01e5'],
-      completedSessionsCount: 9,
-      lastSessionIso: '2026-10-31',
-    },
-  ],
+  affinityGroups: [],
 }));
 
 // ============================================================================

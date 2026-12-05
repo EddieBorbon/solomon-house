@@ -190,7 +190,7 @@ endin`,
   {
     id: 'cs-fm-formant',
     name: 'Voz Formántica FM Microtonal',
-    author: 'Nodo Moscú–CDMX',
+    author: 'Comunidad Casa de Salomón',
     version: '1.0.4',
     description: 'Portadora modulada con índice envolvente que imita vocales abiertas.',
     orcCode: `sr = 44100
@@ -212,7 +212,7 @@ endin`,
   {
     id: 'cs-granular-cloud',
     name: ' Textura Estocástica de Viento',
-    author: 'Talleres Diáspora',
+    author: 'Comunidad Casa de Salomón',
     version: '2.0.0',
     description: 'Ruido rosa filtrado con barrido resonante lento.',
     orcCode: `sr = 44100

@@ -125,7 +125,7 @@ export const RAVE_TIMBRE_MODELS: Record<RaveLatentModelId, RaveLatentModelSpec> 
   'rave-choir-overtones': {
     id: 'rave-choir-overtones',
     name: 'RAVE · Canto Difónico y Armónicos Vocales',
-    corpusOrigin: 'Archivo coral telemático Moscú–CDMX (con consentimiento E1.1.5)',
+    corpusOrigin: 'Modelo de demostración (parámetros espectrales, sin datos de sesiones)',
     latentDimensions: 8,
     spectralShaping: {
       formantHz: [310, 880, 2400],
@@ -170,48 +170,8 @@ export interface FederatedCommunityNode {
   lastSyncedIso?: string;
 }
 
-export const FEDERATED_INTERNATIONAL_NODES: FederatedCommunityNode[] = [
-  {
-    id: 'node-unam-mx',
-    name: 'Nodo Central UNAM · Posgrado en Música',
-    institution: 'Universidad Nacional Autónoma de México (FaM)',
-    country: 'México',
-    activityPubActorInbox: 'https://salomonhouse.space/ap/actors/unam/inbox',
-    p2pSignalingEndpoint: 'wss://salomonhouse.space/p2p',
-    status: 'online_federated',
-    sharedWorksCount: 18,
-  },
-  {
-    id: 'node-ceam-ru',
-    name: 'Nodo CEAM Moscú · Centro de Electroacústica',
-    institution: 'Conservatorio Estatal Chaikovski de Moscú (CEAM)',
-    country: 'Rusia',
-    activityPubActorInbox: 'https://node.ceam.ru/ap/actors/salomon/inbox',
-    p2pSignalingEndpoint: 'wss://node.ceam.ru/p2p',
-    status: 'online_federated',
-    sharedWorksCount: 9,
-  },
-  {
-    id: 'node-nua-cn',
-    name: 'Nodo Nanjing · Laboratorio de Arte Sonoro',
-    institution: 'Nanjing University of the Arts (NUA)',
-    country: 'China',
-    activityPubActorInbox: 'https://salomon.nua.edu.cn/ap/inbox',
-    p2pSignalingEndpoint: 'wss://salomon.nua.edu.cn/p2p',
-    status: 'online_federated',
-    sharedWorksCount: 11,
-  },
-  {
-    id: 'node-diaspora-co',
-    name: 'Nodo Diáspora Sur · Bogotá–Buenos Aires',
-    institution: 'Red Colombiana y Latinoamericana de Creación Sonora',
-    country: 'Colombia / Argentina',
-    activityPubActorInbox: 'https://nodo-sur.salomonhouse.org/ap/inbox',
-    p2pSignalingEndpoint: 'wss://nodo-sur.salomonhouse.org/p2p',
-    status: 'pilot_partner',
-    sharedWorksCount: 14,
-  },
-];
+// Sin nodos de ejemplo: ninguna institución está federada todavía.
+export const FEDERATED_INTERNATIONAL_NODES: FederatedCommunityNode[] = [];
 
 const ANCHORS_STORAGE_KEY = 'salomon_xr_passthrough_anchors_v1';
 const NEURAL_WEIGHTS_STORAGE_KEY = 'salomon_neural_mlp_weights_v1';
@@ -380,7 +340,7 @@ export const useFutureProjectionStore = create<FutureProjectionState>(() => ({
   onnxTemperature: 0.65,
   activeRaveModel: 'rave-prehispanic-clay',
   raveLatentVector: [0.4, -0.2, 0.7, 0.1],
-  approvedTrainingFragmentIds: ['frag-moscu-01', 'frag-diaspora-02'],
+  approvedTrainingFragmentIds: [],
   latestAiInsight: null,
   lastTrainingReport: null,
 
