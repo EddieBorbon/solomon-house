@@ -53,7 +53,7 @@ export const THESIS_CASE_STUDIES: ThesisCaseStudy[] = [
     date: '12 de noviembre de 2025',
     participants: '6 activos (de 12 asistentes)',
     durationMinutes: 30,
-    network: 'Red local',
+    network: 'Público en sala (CEAM); el autor coordinó a distancia desde Nanjing',
     phases: [
       {
         name: 'Divergencia caótica',
