@@ -45,6 +45,7 @@ import {
 } from '../../lib/session/sessionVisualizations';
 import { useUIPanelStore } from '../../state/useUIPanelStore';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { ThesisCaseStudies } from './ThesisCaseStudies';
 
 /**
  * Panel de Registro, Replay, Analítica Musicológica, Telemetría y
@@ -598,10 +599,13 @@ export function SessionResearchPanel() {
                 </div>
               </div>
 
-              {/* Tabla comparativa de los 3 casos de estudio (Moscú, Diáspora, China) */}
+              {/* Casos de la tesis: solo datos reportados, con fuente */}
+              <ThesisCaseStudies />
+
+              {/* Análisis automático de la sesión actual */}
               <div className="bg-white/5 p-2 rounded-lg space-y-1.5">
                 <p className="text-gray-300 font-bold text-[11px]">
-                  Comparativa Casos de Estudio (Moscú · Diáspora · China)
+                  Sesión actual (análisis automático)
                 </p>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-[10px]">
@@ -642,7 +646,7 @@ export function SessionResearchPanel() {
                     }
                     className="flex-1 bg-emerald-500/25 hover:bg-emerald-500/40 text-emerald-200 py-1.5 rounded"
                   >
-                    ⬇ Exportar Tabla CSV (Tesis)
+                    ⬇ Exportar Tabla CSV
                   </button>
                   <button
                     onClick={() =>

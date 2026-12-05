@@ -548,6 +548,11 @@ export function FutureProjectionPanel() {
                 </button>
               </div>
               <div className="space-y-1.5">
+                {store.federatedNodes.length === 0 && (
+                  <p className="rounded border border-zinc-800 bg-zinc-950 p-2 text-[11px] text-zinc-400">
+                    La tesis propone un modelo federado (ActivityPub y conexión entre pares) para que cada escuela aloje su propio nodo. Todavía no hay nodos federados: es una línea de desarrollo.
+                  </p>
+                )}
                 {store.federatedNodes.map((node) => (
                   <div
                     key={node.id}

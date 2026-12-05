@@ -153,6 +153,11 @@ export function CommunityInteroperabilityPanel() {
                   <div className="font-semibold text-teal-200">
                     Cuestionario de Evaluación Colectiva al Cerrar Sesión
                   </div>
+                  <p className="text-[10px] text-gray-400 leading-snug">
+                    La evaluación de noviembre de 2025 (20 participantes, 20 encuestas y 12
+                    entrevistas en video) está en la tesis. Aquí se registran las respuestas de
+                    sesiones nuevas.
+                  </p>
                   <div className="grid grid-cols-2 gap-1.5">
                     <input
                       placeholder="Tu alias"

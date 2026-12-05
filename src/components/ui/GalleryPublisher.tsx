@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { publishCurrentWorldAsGallery } from '../../lib/residency/residency';
+import { ThesisCaseStudies } from './ThesisCaseStudies';
 import {
   useCurationArchiveStore,
   CC_LICENSE_DESCRIPTIONS,
@@ -272,6 +273,7 @@ export function GalleryPublisher() {
           {/* PESTAÑA 2: ARCHIVO PÚBLICO Y COLECCIONES CURADAS */}
           {activeTab === 'archive' && (
             <div className="space-y-2.5 max-h-80 overflow-y-auto pr-1">
+              <ThesisCaseStudies />
               <div className="flex gap-1.5">
                 <input
                   placeholder="Buscar por título, autor, sala o etiqueta..."
