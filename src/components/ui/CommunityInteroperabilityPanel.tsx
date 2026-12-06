@@ -46,7 +46,7 @@ export function CommunityInteroperabilityPanel() {
   const [bundleStatus, setBundleStatus] = useState<string | null>(null);
   const [intlTitle, setIntlTitle] = useState('');
   const [intlUtc, setIntlUtc] = useState('2026-12-15T18:00:00Z');
-  const intlNode = 'Nodo UNAM – Red Sur';
+  const intlNode = 'Nodo local';
 
   //: Capa visual estilo Hydra reactiva al tiempo y al código de osciladores
   useEffect(() => {
@@ -434,10 +434,10 @@ export function CommunityInteroperabilityPanel() {
                     Despliegue de Nodo Comunitario en 1 Comando y Modo LAN
                   </div>
                   <code className="block rounded bg-neutral-900 px-2 py-1 font-mono text-[10px] text-emerald-300">
-                    docker compose --profile lan-sovereign up -d
+                    docker compose up --build
                   </code>
                   <div className="text-[10px] text-neutral-300">
-                    ✓ {commState.lanDiagnosticReport}
+                    {commState.lanDiagnosticReport}
                   </div>
                 </div>
 

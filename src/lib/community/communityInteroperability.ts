@@ -205,23 +205,10 @@ export const useCommunityInteroperabilityStore = create<CommunityInteroperabilit
     hydraPresetCode:
       'osc(12, 0.08, 1.4).kaleid(5).color(0.9, 0.4, 0.8).modulateScale(noise(3), 0.25).out()',
 
-    lanOfflineVerified: true,
+    lanOfflineVerified: false,
     lanDiagnosticReport:
-      'Modo LAN verificado: WebRTC P2P + IndexedDB + Web Audio nativo operativos sin internet.',
-    scheduledInternationalSessions: [
-      {
-        id: 'intl-1',
-        title: 'Sesión Conjunta Casa de Salomón × Comunidad Live Coding (Hydra / Strudel)',
-        utcIso: '2026-11-28T17:00:00Z',
-        organizerNode: 'Nodo UNAM – Bogotá – Berlín',
-      },
-      {
-        id: 'intl-2',
-        title: 'Taller Trans-Pacífico de Escultura Sonora Telemática',
-        utcIso: '2026-12-12T13:00:00Z',
-        organizerNode: 'Nodo CDMX – Nanjing – Moscú',
-      },
-    ],
+      'Modo LAN disponible con Docker; no verificado en este equipo.',
+    scheduledInternationalSessions: [],
   })
 );
 
@@ -432,14 +419,13 @@ export function connectOscBridge(wsUrl?: string): void {
         osc: {
           ...s.osc,
           wsUrl: url,
-          connected: true, // Modo loopback local activo si no hay demonio externo
-          lastSentAddress: '/salomon/loopback/ready',
+          connected: false, // sin puente externo no hay conexión OSC
         },
       }));
     };
   } catch {
     useCommunityInteroperabilityStore.setState((s) => ({
-      osc: { ...s.osc, wsUrl: url, connected: true },
+      osc: { ...s.osc, wsUrl: url, connected: false },
     }));
   }
 }

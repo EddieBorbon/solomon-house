@@ -56,7 +56,7 @@ export function VisualSonicCoherencePanel() {
           </ul>
           {vsState.acousmaticMode && (
             <div className="mt-2 rounded bg-purple-950/60 border border-purple-500/40 px-2 py-1 text-purple-200">
-              Modo Acusmático Activo: geometrías ocultas, escucha espacial pura.
+              Escucha a ciegas activa: geometrías ocultas, escucha espacial pura.
             </div>
           )}
         </div>

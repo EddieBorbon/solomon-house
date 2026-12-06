@@ -366,41 +366,7 @@ export const useExpandedScoreStore = create<ExpandedScoreState>(() => ({
 
   roomAccessType: 'open',
   inviteCode: 'SALOMON-2026',
-  seasonCalls: [
-    {
-      id: 'call-1',
-      seasonTitle: 'Temporada Otoño 2026 · Paisajes Espectrales',
-      sessionTitle: 'Sesión 1: Resonancias Transatlánticas (N2)',
-      dateIso: '2026-11-15T18:00:00Z',
-      roomType: 'quartet',
-      level: 2,
-      quotaMax: 4,
-      enrolledCount: 0,
-      isEnrolled: false,
-    },
-    {
-      id: 'call-2',
-      seasonTitle: 'Temporada Otoño 2026 · Paisajes Espectrales',
-      sessionTitle: 'Sesión 2: Cadáver Exquisito Electroacústico (N3)',
-      dateIso: '2026-11-22T19:00:00Z',
-      roomType: 'invite',
-      level: 3,
-      quotaMax: 8,
-      enrolledCount: 0,
-      isEnrolled: true,
-    },
-    {
-      id: 'call-3',
-      seasonTitle: 'Temporada Invierno 2026 · Ensamble Abierto',
-      sessionTitle: 'Sesión 3: Improvisación Híbrida con Agentes (N4)',
-      dateIso: '2026-12-05T17:00:00Z',
-      roomType: 'open',
-      level: 4,
-      quotaMax: 16,
-      enrolledCount: 0,
-      isEnrolled: false,
-    },
-  ],
+  seasonCalls: [],
   affinityGroups: [],
 }));
 

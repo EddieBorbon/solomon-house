@@ -105,7 +105,7 @@ export interface LocalizationTrialResult {
 export const GUIDED_LISTENING_ROUTES: GuidedListeningRoute[] = [
   {
     id: 'route-orbital-1',
-    title: 'Recorrido I · Órbita Perimetral Acusmática',
+    title: 'Recorrido I · Órbita perimetral',
     composer: 'Ensamble Casa de Salomón',
     description:
       'Desplaza la escucha desde el sub-grave norte hacia la bóveda de campanas inarmónicas.',

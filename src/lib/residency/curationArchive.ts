@@ -157,7 +157,7 @@ export const useCurationArchiveStore = create<CurationArchiveState>(() => ({
   multichannelMode: 'stereo_binaural',
   projectionCleanViewMode: false,
   hybridConcertMode: false,
-  hybridVenueName: 'Sala Xochipilli · Facultad de Música UNAM',
+  hybridVenueName: 'Sede por definir',
   hybridRemoteNodesCount: 3,
 }));
 
