@@ -86,8 +86,11 @@ interface TestToneHandle {
 
 const TONE_SECONDS = 1;
 
-/** Reproduce un tono de prueba de 1s en una posición relativa a la cabeza del oyente. */
-async function playTestTone(offset: Vec3): Promise<TestToneHandle> {
+/**
+ * Reproduce un tono de prueba de 1s en una posición relativa a la cabeza del
+ * oyente, con el mismo modelo de distancia que se está calibrando.
+ */
+async function playTestTone(offset: Vec3, calibration: Calibration): Promise<TestToneHandle> {
   await Tone.start();
 
   const listener = Tone.getListener();
@@ -95,6 +98,9 @@ async function playTestTone(offset: Vec3): Promise<TestToneHandle> {
 
   const panner = new Tone.Panner3D({
     panningModel: 'HRTF',
+    distanceModel: 'inverse',
+    rolloffFactor: calibration.rolloffFactor,
+    refDistance: calibration.refDistance,
     positionX: listener.positionX.value + world[0],
     positionY: listener.positionY.value + world[1],
     positionZ: listener.positionZ.value + world[2],
@@ -230,6 +236,32 @@ function VirtualHead({
   );
 }
 
+interface LocalizationTrial {
+  target: string;
+  answer: string;
+}
+
+interface LocalizationTest {
+  order: string[];
+  index: number;
+  trials: LocalizationTrial[];
+  /** 'listening' espera la respuesta; 'feedback' muestra la dirección real; 'done' muestra el resultado */
+  phase: 'listening' | 'feedback' | 'done';
+}
+
+const OPPOSITE: Record<string, string> = {
+  Frente: 'Atrás', 'Atrás': 'Frente', Arriba: 'Abajo', Abajo: 'Arriba', Izquierda: 'Derecha', Derecha: 'Izquierda',
+};
+
+function shuffled<T>(items: T[]): T[] {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
 export function AcousticCalibrator() {
   const activeModal = useUIPanelStore((s) => s.activeModal);
   const closeModal = useUIPanelStore((s) => s.closeModal);
@@ -240,7 +272,10 @@ export function AcousticCalibrator() {
   });
   const [activeDirection, setActiveDirection] = useState<string | null>(null);
   const [levels, setLevels] = useState<[number, number]>([0, 0]);
+  const [test, setTest] = useState<LocalizationTest | null>(null);
   const meterLoop = useRef<number | null>(null);
+  const calibrationRef = useRef(calibration);
+  calibrationRef.current = calibration;
 
   // Cargar y aplicar la calibración persistida al iniciar la sesión
   useEffect(() => {
@@ -268,12 +303,9 @@ export function AcousticCalibrator() {
     }
   }, []);
 
-  /** Lanza el tono de una dirección y sigue su nivel por oído mientras suena. */
-  const playDirection = useCallback(async (label: string) => {
-    const direction = TEST_DIRECTIONS.find((d) => d.label === label);
-    if (!direction) return;
-    setActiveDirection(label);
-    const tone = await playTestTone(direction.offset);
+  /** Lanza un tono y sigue su nivel por oído mientras suena. */
+  const playOffset = useCallback(async (offset: Vec3) => {
+    const tone = await playTestTone(offset, calibrationRef.current);
     if (meterLoop.current !== null) cancelAnimationFrame(meterLoop.current);
     const until = performance.now() + TONE_SECONDS * 1000 + 300;
     const tick = () => {
@@ -288,11 +320,72 @@ export function AcousticCalibrator() {
     meterLoop.current = requestAnimationFrame(tick);
   }, []);
 
+  const playLabel = useCallback(
+    (label: string) => {
+      const direction = TEST_DIRECTIONS.find((d) => d.label === label);
+      if (direction) void playOffset(direction.offset);
+    },
+    [playOffset]
+  );
+
+  /** Paso 1: escucha de referencia, con la dirección a la vista. */
+  const playDirection = useCallback(
+    (label: string) => {
+      setActiveDirection(label);
+      playLabel(label);
+    },
+    [playLabel]
+  );
+
+  /** Paso 2: prueba a ciegas. Suena un tono sin mostrar de dónde viene. */
+  const startTest = useCallback(() => {
+    const order = shuffled(TEST_DIRECTIONS.map((d) => d.label));
+    setActiveDirection(null);
+    setTest({ order, index: 0, trials: [], phase: 'listening' });
+    playLabel(order[0]);
+  }, [playLabel]);
+
+  const answerTest = useCallback(
+    (answer: string) => {
+      if (!test || test.phase !== 'listening') return;
+      const target = test.order[test.index];
+      const trials = [...test.trials, { target, answer }];
+      setActiveDirection(target);
+      setTest({ ...test, trials, phase: 'feedback' });
+      window.setTimeout(() => {
+        const next = test.index + 1;
+        if (next >= test.order.length) {
+          setActiveDirection(null);
+          setTest({ ...test, trials, index: next, phase: 'done' });
+          return;
+        }
+        setActiveDirection(null);
+        setTest({ ...test, trials, index: next, phase: 'listening' });
+        playLabel(test.order[next]);
+      }, 1400);
+    },
+    [test, playLabel]
+  );
+
+  /** Paso 3: el mismo tono de frente, cerca y lejos, para oír el modelo de distancia. */
+  const playNearFar = useCallback(async () => {
+    setActiveDirection('Frente');
+    await playOffset([0, 0, -1]);
+    window.setTimeout(() => void playOffset([0, 0, -8]), TONE_SECONDS * 1000 + 400);
+  }, [playOffset]);
+
+  const answering = test?.phase === 'listening';
+  const lastTrial = test && test.trials.length > 0 ? test.trials[test.trials.length - 1] : null;
+  const hits = test ? test.trials.filter((t) => t.target === t.answer).length : 0;
+  const misses = test ? test.trials.filter((t) => t.target !== t.answer) : [];
+  const mirrored = misses.some((t) => OPPOSITE[t.target] === t.answer && t.target !== 'Izquierda' && t.target !== 'Derecha');
+  const onPick = answering ? answerTest : test && test.phase !== 'done' ? () => {} : playDirection;
+
   return (
     <>
       {open && (
         <div
-          className="fixed top-14 left-[21rem] w-96 bg-black/95 border border-cyan-500/40 backdrop-blur-md rounded-xl p-4 font-mono text-sm text-gray-200 space-y-4 shadow-2xl"
+          className="fixed top-14 left-[21rem] w-96 max-h-[calc(100vh-4.5rem)] overflow-y-auto bg-black/95 border border-cyan-500/40 backdrop-blur-md rounded-xl p-4 font-mono text-sm text-gray-200 space-y-3 shadow-2xl"
           // Por encima de las etiquetas HTML de la escena 3D, que usan un z-index muy alto
           style={{ zIndex: 16777300 }}
         >
@@ -300,9 +393,8 @@ export function AcousticCalibrator() {
             <div>
               <h3 className="text-cyan-300 font-bold mb-1">Calibración acústica</h3>
               <p className="text-xs text-gray-400">
-                Usa auriculares. Reproduce cada tono y verifica que lo percibes
-                en la dirección indicada; ajusta la escala si las distancias no
-                se sienten naturales.
+                Usa auriculares. Se calibran dos cosas: que oigas cada sonido en
+                la dirección correcta, y cuánto se apaga un sonido al alejarse.
               </p>
             </div>
             <button onClick={closeModal} className="text-gray-400 hover:text-white px-1">
@@ -310,13 +402,13 @@ export function AcousticCalibrator() {
             </button>
           </div>
 
-          <VirtualHead active={activeDirection} levels={levels} onPick={playDirection} />
+          <VirtualHead active={activeDirection} levels={levels} onPick={onPick} />
 
           <div className="grid grid-cols-3 gap-1">
             {TEST_DIRECTIONS.map(({ label }) => (
               <button
                 key={label}
-                onClick={() => playDirection(label)}
+                onClick={() => onPick(label)}
                 className={`px-2 py-1 rounded text-xs transition-colors ${
                   activeDirection === label ? 'bg-amber-400/30 text-amber-100' : 'bg-white/10 hover:bg-cyan-500/30'
                 }`}
@@ -326,46 +418,134 @@ export function AcousticCalibrator() {
             ))}
           </div>
 
-          <label className="block">
-            <span className="text-xs text-gray-400">
-              Escala de atenuación (rolloff): {calibration.rolloffFactor.toFixed(1)}
-            </span>
-            <input
-              type="range"
-              min={0.5}
-              max={4}
-              step={0.1}
-              value={calibration.rolloffFactor}
-              onChange={(e) =>
-                applyCalibration({ ...calibration, rolloffFactor: Number(e.target.value) })
-              }
-              className="w-full"
-            />
-          </label>
+          <div className="border-t border-white/10 pt-2 space-y-1">
+            <p className="text-xs text-cyan-300 font-bold">Paso 1 · Escucha de referencia</p>
+            <p className="text-xs text-gray-400">
+              Pulsa cada dirección y aprende cómo suena. La cabeza muestra de
+              dónde viene el tono y cuánto llega a cada oído.
+            </p>
+          </div>
 
-          <label className="block">
-            <span className="text-xs text-gray-400">
-              Distancia de referencia: {calibration.refDistance.toFixed(1)} m
-            </span>
-            <input
-              type="range"
-              min={0.5}
-              max={5}
-              step={0.1}
-              value={calibration.refDistance}
-              onChange={(e) =>
-                applyCalibration({ ...calibration, refDistance: Number(e.target.value) })
-              }
-              className="w-full"
-            />
-          </label>
+          <div className="border-t border-white/10 pt-2 space-y-2">
+            <p className="text-xs text-cyan-300 font-bold">Paso 2 · Prueba de localización a ciegas</p>
+            {!test && (
+              <p className="text-xs text-gray-400">
+                Suenan seis tonos en orden al azar, sin mostrar de dónde vienen.
+                Tú respondes en la cabeza. Así se mide si la escucha 3D
+                estándar funciona para tus oídos.
+              </p>
+            )}
+            {test && test.phase !== 'done' && (
+              <p className="text-xs text-amber-200" data-testid="localization-status">
+                Tono {Math.min(test.index + 1, test.order.length)} de {test.order.length}.{' '}
+                {answering
+                  ? '¿De dónde vino? Responde en la cabeza o con los botones.'
+                  : lastTrial &&
+                    `Era ${lastTrial.target}; respondiste ${lastTrial.answer} ${lastTrial.target === lastTrial.answer ? '✓' : '✗'}`}
+              </p>
+            )}
+            {test && test.phase === 'done' && (
+              <div className="text-xs space-y-1" data-testid="localization-result">
+                <p className="text-amber-200 font-bold">
+                  Resultado: {hits} de {test.trials.length} direcciones acertadas
+                </p>
+                {misses.map((t) => (
+                  <p key={t.target} className="text-gray-300">
+                    {t.target} → oído como {t.answer}
+                  </p>
+                ))}
+                <p className="text-gray-400">
+                  {misses.length === 0
+                    ? 'La escucha 3D estándar te sirve bien.'
+                    : mirrored
+                      ? 'Confundir frente con atrás, o arriba con abajo, es el límite típico de una HRTF estándar: no está hecha con tus orejas. Un perfil HRTF propio (.sofa), en «Ajustes de Oído 3D», puede corregirlo.'
+                      : 'Repite la prueba con auriculares bien colocados. Si los errores siguen, prueba con un perfil HRTF propio (.sofa) en «Ajustes de Oído 3D».'}
+                </p>
+              </div>
+            )}
+            <div className="flex gap-1">
+              <button
+                onClick={startTest}
+                className="flex-1 px-2 py-1 bg-cyan-500/20 hover:bg-cyan-500/40 rounded text-xs transition-colors"
+              >
+                {test ? 'Repetir la prueba' : 'Iniciar la prueba (6 tonos)'}
+              </button>
+              {answering && (
+                <button
+                  onClick={() => playLabel(test.order[test.index])}
+                  className="px-2 py-1 bg-white/10 hover:bg-white/20 rounded text-xs transition-colors"
+                >
+                  Oír otra vez
+                </button>
+              )}
+              {test && (
+                <button
+                  onClick={() => {
+                    setTest(null);
+                    setActiveDirection(null);
+                  }}
+                  className="px-2 py-1 bg-white/10 hover:bg-white/20 rounded text-xs transition-colors"
+                >
+                  Salir
+                </button>
+              )}
+            </div>
+          </div>
 
-          <button
-            onClick={() => applyCalibration({ rolloffFactor: 2, refDistance: 1 })}
-            className="w-full px-2 py-1 bg-white/10 hover:bg-white/20 rounded text-xs transition-colors"
-          >
-            Restablecer valores por defecto
-          </button>
+          <div className="border-t border-white/10 pt-2 space-y-2">
+            <p className="text-xs text-cyan-300 font-bold">Paso 3 · Distancia</p>
+            <p className="text-xs text-gray-400">
+              Oye el mismo tono a 1 m y a 8 m. Mueve los controles hasta que la
+              diferencia te suene natural: se aplica a todos los objetos.
+            </p>
+            <button
+              onClick={playNearFar}
+              className="w-full px-2 py-1 bg-cyan-500/20 hover:bg-cyan-500/40 rounded text-xs transition-colors"
+            >
+              Oír cerca (1 m) y lejos (8 m)
+            </button>
+
+            <label className="block">
+              <span className="text-xs text-gray-400">
+                Cuánto se apaga con la distancia: {calibration.rolloffFactor.toFixed(1)}
+              </span>
+              <input
+                type="range"
+                min={0.5}
+                max={4}
+                step={0.1}
+                value={calibration.rolloffFactor}
+                onChange={(e) =>
+                  applyCalibration({ ...calibration, rolloffFactor: Number(e.target.value) })
+                }
+                className="w-full"
+              />
+            </label>
+
+            <label className="block">
+              <span className="text-xs text-gray-400">
+                Distancia a la que empieza a apagarse: {calibration.refDistance.toFixed(1)} m
+              </span>
+              <input
+                type="range"
+                min={0.5}
+                max={5}
+                step={0.1}
+                value={calibration.refDistance}
+                onChange={(e) =>
+                  applyCalibration({ ...calibration, refDistance: Number(e.target.value) })
+                }
+                className="w-full"
+              />
+            </label>
+
+            <button
+              onClick={() => applyCalibration({ rolloffFactor: 2, refDistance: 1 })}
+              className="w-full px-2 py-1 bg-white/10 hover:bg-white/20 rounded text-xs transition-colors"
+            >
+              Restablecer valores por defecto
+            </button>
+          </div>
         </div>
       )}
     </>
