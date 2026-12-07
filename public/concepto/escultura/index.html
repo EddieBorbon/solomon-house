@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>Escultura sonora compartida · demostración de concepto</title>
+<title>Escultura sonora compartida · prueba de concepto · La Casa de Salomón</title>
 <style>
   html, body { margin: 0; height: 100%; background: #04060b; color: #e8ecf4; font-family: Arial, Helvetica, sans-serif; overflow: hidden; }
   #c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
@@ -27,15 +27,22 @@
   .panel { position: fixed; bottom: 19vh; background: rgba(8, 12, 22, .88); border: 1px solid #2a3654; border-radius: .7vw; padding: .9vw 1.1vw; transition: opacity .5s; }
   .panel .tt { font-size: .9vw; letter-spacing: .08em; text-transform: uppercase; color: #9fb0d0; margin-bottom: 1vh; }
   #pA { left: 2.2vw; width: 19vw; }
-  #pB { left: 52.2vw; width: 28vw; }
+  #pB { left: 52.2vw; width: 29vw; }
   .row { display: flex; align-items: center; gap: .7vw; font-size: 1vw; margin-top: .7vh; }
   .row span { width: 6.2vw; } .row div { flex: 1; height: .9vh; background: #1b2540; border-radius: 1vh; overflow: hidden; }
   .row i { display: block; height: 100%; width: 0; }
   #pA .row i { background: #ffcf6b; } #pA .row.b i { background: #46e3c1; }
+  #parts { display: flex; gap: .4vw; margin-bottom: 1.1vh; flex-wrap: wrap; }
+  #parts span, #tabs span { font-size: .88vw; padding: .35vh .6vw; border-radius: .35vw; border: 1px solid #2a3654; color: #55627f; transition: all .5s; }
+  #parts span.on { color: #04060b; background: #ffcf6b; border-color: #ffcf6b; }
+  #tabs { display: flex; gap: .4vw; margin-bottom: .8vh; }
+  #tabs span { font-family: Consolas, monospace; }
+  #tabs span.done { color: #46e3c1; border-color: #1f6b5c; }
+  #tabs span.on { color: #04060b; background: #46e3c1; border-color: #46e3c1; }
   #cs { font: .95vw/1.5 Consolas, monospace; color: #9ff5d8; margin-top: 1.2vh; white-space: pre; }
-  #code { font: 1.02vw/1.5 Consolas, 'Courier New', monospace; color: #9ff5d8; background: #03050a; border: 1px solid #1b2540; border-radius: .4vw; padding: .7vw; white-space: pre; min-height: 9.4vh; }
+  #code { font: 1.02vw/1.5 Consolas, 'Courier New', monospace; color: #9ff5d8; background: #03050a; border: 1px solid #1b2540; border-radius: .4vw; padding: .7vw; white-space: pre; height: 15.6vh; overflow: hidden; }
   #hst { font-size: .9vw; color: #46e3c1; margin-top: .7vh; height: 1.2vw; }
-  #net { position: fixed; left: 50%; transform: translateX(-50%); top: 14.2vh; text-align: center; font-size: .98vw; padding: .7vh 1.1vw; border-radius: .5vw; background: rgba(8, 12, 22, .92); border: 1px solid #4cc9f0; color: #bfe9fb; white-space: nowrap; }
+  #net { position: fixed; left: 50%; transform: translateX(-50%); top: 14.2vh; text-align: center; font-size: .98vw; padding: .7vh 1.1vw; border-radius: .5vw; background: rgba(8, 12, 22, .92); border: 1px solid #4cc9f0; color: #bfe9fb; white-space: nowrap; transition: opacity .5s; }
   #net b { color: #fff; font-family: Consolas, monospace; } #net small { display: block; color: #6f8fb0; font-size: .82vw; margin-top: .3vh; }
   #agent { position: fixed; left: 50%; transform: translateX(-50%); top: 24vh; width: 27vw; padding: 1vw 1.2vw; border-radius: .6vw; background: rgba(14, 10, 28, .94); border: 1px solid #a78bfa; opacity: 0; transition: opacity .6s; z-index: 3; }
   #agent.on { opacity: 1; }
@@ -50,7 +57,10 @@
   .tag { position: fixed; transform: translate(-50%, -50%); font-size: .9vw; padding: .3vh .7vw; border-radius: .4vw; background: rgba(8, 12, 22, .8); border: 1px solid; white-space: nowrap; pointer-events: none; }
   #cap { position: fixed; left: 0; right: 0; bottom: 4vh; text-align: center; font-size: 1.85vw; }
   #cap span { background: #000d; padding: .7vh 1.4vw; border-radius: .4vw; }
-  #go { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: #04060bcc; font-size: 2vw; cursor: pointer; z-index: 9; }
+  #go { position: fixed; inset: 0; display: flex; flex-direction: column; gap: 2vh; text-align: center; align-items: center; justify-content: center; background: #04060bee; cursor: pointer; z-index: 9; }
+  #go b { font-size: 2.6vw; } #go span.tx { font-size: 1.25vw; color: #9fb0d0; max-width: 62vw; line-height: 1.5; }
+  #gobtn { font-size: 1.6vw; padding: 1vh 2vw; border: 1px solid #46e3c1; color: #46e3c1; border-radius: .6vw; }
+  #go a { font-size: 1.05vw; color: #6f7f9f; }
 </style>
 <script src="hydra-synth.js"></script>
 </head>
@@ -58,84 +68,104 @@
 <canvas id="c"></canvas>
 <div id="split"></div>
 <div id="head"><h1>Escultura sonora compartida</h1><p>Hacia dónde apunta · prueba de concepto · pieza aparte, aún no integrada al editor</p></div>
-<div id="phase"><div class="nm"><b>Exploración</b><b>Densidad</b><b>Reposo</b></div><div class="bar"><i></i><u style="left:42.2%"></u><u style="left:89%"></u></div><div class="ck">partitura · <span id="ck">0:00</span></div></div>
-<div class="chip" id="chA">Par A<small>moldea la forma</small></div>
-<div class="chip" id="chB">Par B<small>escribe la piel</small></div>
+<div id="phase"><div class="nm"><b>Exploración</b><b>Densidad</b><b>Reposo</b></div><div class="bar"><i></i><u style="left:45.5%"></u><u style="left:88.6%"></u></div><div class="ck">partitura · <span id="ck">0:00</span></div></div>
+<div class="chip" id="chA">Par A<small>moldea y añade objetos</small></div>
+<div class="chip" id="chB">Par B<small>escribe las pieles</small></div>
 <div class="ear" id="earA">◉ se escucha desde aquí</div>
 <div class="ear" id="earB">◉ se escucha desde aquí</div>
 <div id="net">WebRTC · canal de datos par a par · <b id="nst">conectando</b> · <b id="nmsg">0</b> mensajes · <b id="nrtt">–</b> ms<small>en esta demostración, los dos pares corren en la misma máquina</small></div>
 <div id="vr">Vista de casco<small>simulada en pantalla · la entrada XR real falta probarla con un casco</small></div>
 <div id="agent"><i>Agente · intención declarada</i><p></p></div>
-<div class="panel" id="pA"><div class="tt">Forma de la escultura → Csound</div>
+<div class="panel" id="pA"><div class="tt">Objetos de la escultura → Csound</div>
+  <div id="parts"><span>núcleo · FM</span><span>anillo · cuerda</span><span>corona · percusión</span><span>malla · metal</span></div>
   <div class="row"><span>estirar</span><div><i id="b_st"></i></div></div>
   <div class="row"><span>torcer</span><div><i id="b_tw"></i></div></div>
   <div class="row b"><span>rugosidad</span><div><i id="b_rug"></i></div></div>
   <div class="row b"><span>aristas</span><div><i id="b_sharp"></i></div></div>
   <div id="cs"></div></div>
-<div class="panel" id="pB"><div class="tt">Código Hydra · piel de la escultura</div><div id="code"></div><div id="hst"></div></div>
+<div class="panel" id="pB"><div class="tt">Código Hydra · una salida por objeto</div><div id="tabs"><span>o0 núcleo</span><span>o1 anillo</span><span>o2 corona</span><span>o3 malla</span></div><div id="code"></div><div id="hst"></div></div>
 <div id="layers"><span data-k="forma">Forma</span><span data-k="csound">Csound</span><span data-k="hydra">Hydra</span><span data-k="rtc">WebRTC</span><span data-k="agente">Agente</span><span data-k="escucha">Escucha situada</span><span data-k="part">Partitura</span><span data-k="xr">XR</span></div>
 <div id="cap"><span></span></div>
-<div id="go" style="flex-direction:column;gap:2vh;text-align:center"><b style="font-size:2.6vw">Escultura sonora compartida</b><span style="font-size:1.25vw;color:#9fb0d0;max-width:60vw;line-height:1.5">Prueba de concepto de La Casa de Salomón. Pieza automática de un minuto, con sonido: mejor con audífonos.<br>Csound, Hydra y WebRTC funcionan de verdad; los dos pares corren en esta misma máquina, los gestos siguen un guion y la vista de casco es simulada.</span><span id="gobtn" style="font-size:1.6vw;padding:1vh 2vw;border:1px solid #46e3c1;color:#46e3c1;border-radius:.6vw">Clic para iniciar</span><a href="/" onclick="event.stopPropagation()" style="font-size:1.05vw;color:#6f7f9f">← volver a salomonhouse.space</a></div>
+<div id="go"><b>Escultura sonora compartida</b><span class="tx">Prueba de concepto de La Casa de Salomón. Pieza automática de un minuto, con sonido: mejor con audífonos.<br>Csound, Hydra y WebRTC funcionan de verdad. Los dos pares corren en esta misma máquina, los gestos siguen un guion y la vista de casco es simulada.</span><span id="gobtn">Clic para iniciar</span><a href="/" onclick="event.stopPropagation()">← volver a salomonhouse.space</a></div>
 <script type="module">
 import * as THREE from './three.module.js';
 import { Csound } from './csound.js';
 
 const $ = (id) => document.getElementById(id);
-const DUR = 64; window.__dur = DUR;
+const DUR = 66; window.__dur = DUR;
 const lerp = (a, b, u) => a + (b - a) * u, sm = (x) => x * x * (3 - 2 * x);
 function key(K, t) { let i = 0; while (i < K.length - 2 && t >= K[i + 1][0]) i++; const a = K[i], b = K[i + 1]; return lerp(a[1], b[1], sm(Math.min(1, Math.max(0, (t - a[0]) / (b[0] - a[0]))))); }
 
 // ---------- guion ----------
 const K = {
-  st: [[0, .5], [6, .5], [10, .92], [14, .22], [17, .6], [26, .6], [32, .82], [40, .35], [48, .7], [54, .95], [58, .5], [64, .5]],
-  tw: [[0, 0], [11, 0], [15, .75], [20, .3], [30, .5], [44, .2], [50, .9], [56, 1], [60, 0], [64, 0]],
-  rug: [[0, 0], [16, 0], [19.5, .75], [24, .3], [34, .5], [46, .2], [50, .8], [56, .9], [60, 0], [64, 0]],
-  sharp: [[0, 0], [17.5, 0], [21.5, .85], [26, .5], [36, .9], [44, .4], [52, 1], [57, .7], [61, 0], [64, 0]],
+  st: [[0, .5], [5, .5], [8, .9], [10.5, .25], [13, .6], [26, .6], [33, .8], [41, .35], [49, .7], [55, .95], [59.5, .5], [66, .5]],
+  tw: [[0, 0], [8.5, 0], [11, .7], [16, .3], [20, .6], [30, .4], [46, .2], [52, .9], [57, 1], [61, 0], [66, 0]],
+  rug: [[0, 0], [24.5, 0], [27.5, .8], [31, .35], [36, .55], [47, .2], [52, .8], [57, .9], [61, 0], [66, 0]],
+  sharp: [[0, 0], [26, 0], [29.5, .8], [33, .45], [39, .9], [46, .4], [53, 1], [58, .7], [62, 0], [66, 0]],
 };
-const H0 = `osc(5, 0.03, 0.5)
-  .color(0.15, 0.5, 0.75)
-  .out()`;
-const H1 = `osc(14, 0.06, 1.3)
-  .kaleid(6)
-  .modulate(noise(2.5), () => nivel() * 0.7)
-  .out()`;
-const H2 = `osc(30, 0.1, 1.5)
-  .modulate(voronoi(8, 0.4), () => 0.3 + nivel())
-  .kaleid(9).hue(() => brillo())
-  .out()`;
-const TYPE = [[21.5, H1], [47.5, H2]];   // B escribe código a partir de t
+const INIT = `osc(5, 0.03, 0.5).color(0.15, 0.5, 0.75).brightness(0.28).out(o0)
+solid(0.85, 0.65, 0.2).out(o1)
+solid(0.85, 0.3, 0.12).out(o2)
+solid(0.35, 0.45, 0.8).out(o3)`;
+const BLOCKS = [
+`// o0 · núcleo: se deforma con la textura del anillo
+osc(22, 0.05, 1.4).kaleid(7)
+  .modulate(src(o1), () => nivel() * 0.5)
+  .blend(src(o0).scale(1.02).rotate(0.01), 0.55)
+  .out(o0)`,
+`// o1 · anillo: células que se abren con cada nota
+voronoi(12, 0.6, 0.2).thresh(0.5, 0.2)
+  .mult(gradient(0.4).hue(() => brillo()))
+  .modulateScale(osc(4, 0.2), () => anillo())
+  .add(solid(0.9, 0.7, 0.2), () => anillo() * 0.6)
+  .out(o1)`,
+`// o2 · corona: cada golpe deja una estela
+shape(3, () => 0.2 + golpe() * 0.6, 0.01)
+  .repeat(6, 3).color(1, 0.4, 0.1)
+  .blend(src(o2).scrollY(0.02), 0.6)
+  .out(o2)`,
+`// o3 · malla: mosaico teñido por el metal
+noise(6, 0.3).pixelate(24, 24).posterize(4)
+  .colorama(() => 0.01 + metal() * 0.25)
+  .blend(src(o0), 0.3)
+  .out(o3)`];
+const TYPE_T = [11, 17.5, 25, 40], CPS = 46;
 const CAPS = [
   [0, 'Dos personas, en dos lugares, ante una misma escultura sonora.'],
-  [6, 'A moldea la forma. La forma gobierna el timbre, que sintetiza Csound.'],
-  [16, 'B la vuelve rugosa y afilada: entran ruido y armónicos.'],
-  [21.5, 'B escribe código Hydra: es la piel de la escultura, y late con su sonido.'],
-  [27.5, 'Un agente escucha, declara su intención y añade voces alrededor.'],
-  [38.5, 'Cada quien escucha desde su lugar. Ahora, desde B.'],
-  [44, 'Cada gesto viaja de par a par por WebRTC.'],
-  [50.5, 'Y con casco: la misma escultura, alrededor del cuerpo.'],
-  [57.5, 'Forma, código, red, agentes y escucha: una sola escultura, hecha entre varios.'],
+  [5, 'A moldea el núcleo. La forma gobierna el timbre, que sintetiza Csound.'],
+  [11, 'B escribe Hydra: la piel del núcleo, que late con su sonido.'],
+  [16, 'A añade un anillo: una cuerda pulsada. B le escribe su piel.'],
+  [23.5, 'B añade una corona de percusión y vuelve rugosa la escultura.'],
+  [30, 'Un agente escucha, declara su intención y añade voces alrededor.'],
+  [38.5, 'A la cierra con una malla metálica. Cuatro objetos sonoros, un solo cuerpo.'],
+  [45, 'Cada quien escucha desde su lugar: ahora, desde B. Todo viaja por WebRTC.'],
+  [51.5, 'Y con casco: la escultura alrededor del cuerpo.'],
+  [58.5, 'Forma, código, red, agentes y escucha: una sola escultura, hecha entre varios.'],
 ];
-const LAYER_ON = { forma: 6, csound: 6, rtc: 6, part: 0, hydra: 21.5, agente: 27.5, escucha: 38.5, xr: 50.5 };
-const AG_T = 27.5, SAT_T = [29.5, 31.5, 33.5, 35.5], LISTEN_B = 38.5, VR0 = 50.5, VR1 = 57.5, END = 58.5;
+const LAYER_ON = { forma: 5, csound: 5, rtc: 5, part: 0, hydra: 11, agente: 30, escucha: 45, xr: 51.5 };
+const RING_T = 16, COR_T = 23.5, MAL_T = 38.5, AG_T = 30, SAT_T = [32, 33.5, 35, 36.5], LISTEN_B = 45, VR0 = 51.5, VR1 = 58.5, END = 60;
 const SAT_F = [440, 523.25, 659.25, 783.99];
 
 // ---------- dos pares: cada uno guarda su propia copia del estado ----------
-const mkState = () => ({ st: .5, tw: 0, rug: 0, sharp: 0, sats: 0, pulse: [0, 0, 0, 0], code: H0 });
+const mkState = () => ({ st: .5, tw: 0, rug: 0, sharp: 0, ring: 0, cor: 0, mal: 0, sats: 0, pulse: [0, 0, 0, 0], env: { ring: 0, cor: 0, mal: 0 } });
 const SA = mkState(), SB = mkState();
 let dcA, dcB, nmsg = 0, rtt = null;
 const sendA = (o) => { if (dcA && dcA.readyState === 'open') dcA.send(JSON.stringify(o)); };
 const sendB = (o) => { if (dcB && dcB.readyState === 'open') dcB.send(JSON.stringify(o)); };
-function onMsgAtB(o) {   // lo que A envía: su gesto, y lo que hace el agente (que corre del lado de A)
+function onMsgAtB(o) {   // lo que envía A: su gesto, sus objetos, y los eventos sonoros y del agente (que corren del lado de A)
   nmsg++;
   if (o.k === 'f') { SB.st = o.st; SB.tw = o.tw; }
+  else if (o.k === 'obj') SB[o.p] = 1;
+  else if (o.k === 'ev') SB.env[o.p] = 1;
   else if (o.k === 'sat') SB.sats = o.n;
   else if (o.k === 'pulse') SB.pulse[o.i] = 1;
   else if (o.k === 'ping') sendB({ k: 'pong', t: o.t });
 }
-function onMsgAtA(o) {   // lo que B envía: su gesto y su código
+function onMsgAtA(o) {   // lo que envía B: su gesto, su objeto y su código
   nmsg++;
   if (o.k === 'f') { SA.rug = o.rug; SA.sharp = o.sharp; }
-  else if (o.k === 'h') { SA.code = o.code; runHydra(hyA, o.code); }
+  else if (o.k === 'obj') SA[o.p] = 1;
+  else if (o.k === 'h') runHydra(hyA, o.code);
   else if (o.k === 'pong') rtt = performance.now() - o.t;
 }
 async function rtcStart() {
@@ -151,38 +181,66 @@ async function rtcStart() {
   setInterval(() => sendA({ k: 'ping', t: performance.now() }), 500);
 }
 
-// ---------- Hydra: una instancia por par ----------
+// ---------- Hydra: una instancia por par, cuatro salidas (una por objeto) en un mismo lienzo ----------
 const LV = { n: 0, b: 0 };
-const nivel = () => LV.n, brillo = () => LV.b;
-function mkHydra() { const cv = document.createElement('canvas'); cv.width = cv.height = 512; const h = new Hydra({ canvas: cv, makeGlobal: false, detectAudio: false, autoLoop: false, enableStreamCapture: false, width: 512, height: 512 }); return { cv, h }; }
-function runHydra(o, code) { try { new Function('s', 'nivel', 'brillo', 'with (s) {\n' + code + '\n}')(o.h.synth, nivel, brillo); o.h.tick(16); return true; } catch (e) { console.warn('hydra', e.message); return false; } }
-const hyA = mkHydra(), hyB = mkHydra();
-runHydra(hyA, H0); runHydra(hyB, H0);
+function mkHydra(S) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 1024;
+  const h = new Hydra({ canvas: cv, makeGlobal: false, detectAudio: false, autoLoop: false, enableStreamCapture: false, width: 1024, height: 1024 });
+  return { cv, h, fn: [() => LV.n, () => LV.b, () => S.env.ring, () => S.env.cor, () => S.env.mal] };
+}
+function runHydra(o, code) { try { new Function('s', 'nivel', 'brillo', 'anillo', 'golpe', 'metal', 'with (s) {\n' + code + '\n}')(o.h.synth, ...o.fn); o.h.tick(16); return true; } catch (e) { console.warn('hydra', e.message); window.__herr = (window.__herr || '') + e.message + ' | '; return false; } }
+const hyA = mkHydra(SA), hyB = mkHydra(SB);
+// en qué cuadrante del lienzo cae cada salida: se mide una vez con colores planos
+const QUAD = (() => {
+  runHydra(hyA, 'solid(1,0,0).out(o0)\nsolid(0,1,0).out(o1)\nsolid(0,0,1).out(o2)\nsolid(1,1,1).out(o3)\nrender()'); hyA.h.tick(16); hyA.h.tick(16);
+  const t = document.createElement('canvas'); t.width = t.height = 2; const g = t.getContext('2d', { willReadFrequently: true }); g.drawImage(hyA.cv, 0, 0, 2, 2);
+  const q = [null, null, null, null];
+  for (let r = 0; r < 2; r++) for (let c = 0; c < 2; c++) { const d = g.getImageData(c, r, 1, 1).data; const i = d[0] > 128 && d[1] > 128 ? 3 : d[0] > 128 ? 0 : d[1] > 128 ? 1 : d[2] > 128 ? 2 : -1; if (i >= 0) q[i] = [c, r]; }
+  window.__quad = JSON.stringify(q);
+  return q.every(Boolean) ? q : [[1, 1], [1, 0], [0, 1], [0, 0]];
+})();
+runHydra(hyA, INIT + '\nrender()'); runHydra(hyB, INIT + '\nrender()');
+function quadUV(geo, i) { const uv = geo.attributes.uv.array, [c, r] = QUAD[i]; for (let k = 0; k < uv.length; k += 2) { uv[k] = c * 0.5 + 0.012 + Math.min(1, Math.max(0, uv[k])) * 0.476; uv[k + 1] = (1 - r) * 0.5 + 0.012 + Math.min(1, Math.max(0, uv[k + 1])) * 0.476; } return geo; }
 
 // ---------- escena ----------
 const canvas = $('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(1); renderer.setScissorTest(true);
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x04060b); scene.fog = new THREE.Fog(0x04060b, 16, 42);
+scene.background = new THREE.Color(0x04060b); scene.fog = new THREE.Fog(0x04060b, 18, 46);
 scene.add(new THREE.HemisphereLight(0xbfd4ff, 0x10131c, 0.9));
 const dl = new THREE.DirectionalLight(0xffffff, 1.4); dl.position.set(3, 6, 5); scene.add(dl);
-const grid = new THREE.GridHelper(50, 50, 0x2a3654, 0x121a2c); scene.add(grid);
-const CORE = new THREE.Vector3(0, 1.9, 0);
-const POS_A = new THREE.Vector3(-3.4, 2.1, 9.4), POS_B = new THREE.Vector3(7.5, 2.5, -6.0), POS_VR = new THREE.Vector3(-3.0, 2.3, 7.6), LOOK = new THREE.Vector3(0, 1.0, 0);
-const camA = new THREE.PerspectiveCamera(46, 1, 0.1, 100), camB = new THREE.PerspectiveCamera(46, 1, 0.1, 100);
-// polvo
-{ const n = 1400, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { p[i * 3] = (Math.random() - .5) * 30; p[i * 3 + 1] = Math.random() * 10; p[i * 3 + 2] = (Math.random() - .5) * 30; }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); const pts = new THREE.Points(g, new THREE.PointsMaterial({ color: 0x8fb4ff, size: 0.035, transparent: true, opacity: 0.6 })); scene.add(pts); window.__dust = pts; }
+scene.add(new THREE.GridHelper(60, 60, 0x2a3654, 0x121a2c));
+const CORE = new THREE.Vector3(0, 2.6, 0), LOOK = new THREE.Vector3(0, 1.5, 0);
+const POS_A = new THREE.Vector3(-4.0, 2.6, 11.6), POS_B = new THREE.Vector3(9.0, 3.0, -7.4), POS_VR = new THREE.Vector3(-3.2, 2.7, 8.4);
+const camA = new THREE.PerspectiveCamera(46, 1, 0.1, 120), camB = new THREE.PerspectiveCamera(46, 1, 0.1, 120);
+let dust;
+{ const n = 1600, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { p[i * 3] = (Math.random() - .5) * 36; p[i * 3 + 1] = Math.random() * 12; p[i * 3 + 2] = (Math.random() - .5) * 36; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); dust = new THREE.Points(g, new THREE.PointsMaterial({ color: 0x8fb4ff, size: 0.04, transparent: true, opacity: 0.6 })); scene.add(dust); }
+const NCONE = 11;
+const CDIR = Array.from({ length: NCONE }, (_, i) => { const y = 1 - (i + 0.5) / NCONE * 2, r = Math.sqrt(1 - y * y), a = i * 2.39996; return new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r); });
+const UP = new THREE.Vector3(0, 1, 0);
 function mkSculpt(hy) {
-  const geo = new THREE.SphereGeometry(1, 144, 100), base = geo.attributes.position.array.slice();
-  const tex = new THREE.CanvasTexture(hy.cv); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(2, 1);
-  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: 0.8, roughness: 0.45, metalness: 0.1 }));
-  const wire = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0.05 }));
-  const grp = new THREE.Group(); grp.add(mesh, wire); grp.position.copy(CORE); scene.add(grp);
-  const sats = SAT_F.map((f, i) => { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.2, 0), new THREE.MeshStandardMaterial({ color: 0xa78bfa, emissive: 0xa78bfa, emissiveIntensity: 0.6, flatShading: true })); m.visible = false; scene.add(m);
-    const lg = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]); const ln = new THREE.Line(lg, new THREE.LineBasicMaterial({ color: 0xa78bfa, transparent: true, opacity: 0.35 })); ln.visible = false; scene.add(ln); return { m, ln, s: 0, glow: 0 }; });
-  return { geo, base, tex, grp, sats };
+  const tex = new THREE.CanvasTexture(hy.cv); tex.colorSpace = THREE.SRGBColorSpace; tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter;
+  const skin = (extra) => new THREE.MeshStandardMaterial(Object.assign({ map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: 0.85, roughness: 0.45, metalness: 0.1 }, extra || {}));
+  const all = new THREE.Group(); scene.add(all);
+  // núcleo
+  const geo = quadUV(new THREE.SphereGeometry(1, 128, 88), 0), base = geo.attributes.position.array.slice();
+  const grp = new THREE.Group(); grp.position.copy(CORE); grp.add(new THREE.Mesh(geo, skin())); all.add(grp);
+  // corona: conos que salen del núcleo y giran con él
+  const cgeo = quadUV(new THREE.ConeGeometry(0.3, 1, 28, 6, true), 2); cgeo.translate(0, 0.5, 0);
+  const cones = CDIR.map((d) => { const m = new THREE.Mesh(cgeo, skin({ side: THREE.DoubleSide })); m.quaternion.setFromUnitVectors(UP, d); m.position.copy(d).multiplyScalar(0.85); m.visible = false; grp.add(m); return m; });
+  // anillo
+  const ring = new THREE.Mesh(quadUV(new THREE.TorusGeometry(2.25, 0.2, 28, 180), 1), skin()); ring.position.copy(CORE); ring.visible = false; all.add(ring);
+  // malla
+  const sgeo = quadUV(new THREE.IcosahedronGeometry(3.0, 1), 3);
+  const shell = new THREE.Group(); shell.position.copy(CORE); shell.visible = false; all.add(shell);
+  shell.add(new THREE.Mesh(sgeo, new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })));
+  shell.add(new THREE.LineSegments(new THREE.EdgesGeometry(sgeo), new THREE.LineBasicMaterial({ color: 0xcfe0ff, transparent: true, opacity: 0.55 })));
+  // voces del agente
+  const sats = SAT_F.map(() => { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.2, 0), new THREE.MeshStandardMaterial({ color: 0xa78bfa, emissive: 0xa78bfa, emissiveIntensity: 0.6, flatShading: true })); m.visible = false; all.add(m);
+    const ln = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineBasicMaterial({ color: 0xa78bfa, transparent: true, opacity: 0.35 })); ln.visible = false; all.add(ln); return { m, ln, s: 0 }; });
+  return { all, geo, base, tex, grp, cones, ring, shell, sats, a: { ring: 0, cor: 0, mal: 0 } };
 }
 const scA = mkSculpt(hyA), scB = mkSculpt(hyB);
 const gcv = document.createElement('canvas'); gcv.width = gcv.height = 256; { const g = gcv.getContext('2d'), gr = g.createRadialGradient(128, 128, 0, 128, 128, 128); gr.addColorStop(0, 'rgba(120,200,255,.55)'); gr.addColorStop(.45, 'rgba(80,140,255,.14)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); }
@@ -191,25 +249,24 @@ function mkAvatar(pos, color) {
   const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.SphereGeometry(0.3, 24, 18), new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.5 })));
   const ring = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.02, 8, 48), new THREE.MeshBasicMaterial({ color })); ring.rotation.x = Math.PI / 2; g.add(ring);
   const body = new THREE.Mesh(new THREE.ConeGeometry(0.34, 1.1, 20), new THREE.MeshStandardMaterial({ color, transparent: true, opacity: 0.5 })); body.position.y = -0.95; g.add(body);
-  g.position.copy(pos); g.scale.setScalar(1.9); scene.add(g);
-  const lg = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]); const beam = new THREE.Line(lg, new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0 })); scene.add(beam);
+  g.position.copy(pos); g.scale.setScalar(2.1); scene.add(g);
+  const beam = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0 })); scene.add(beam);
   return { g, beam, act: 0 };
 }
 const avA = mkAvatar(POS_A, 0xffcf6b), avB = mkAvatar(POS_B, 0x46e3c1);
-// agente: halo
 const agent = new THREE.Group();
 agent.add(new THREE.Mesh(new THREE.SphereGeometry(0.34, 24, 18), new THREE.MeshBasicMaterial({ color: 0xa78bfa, transparent: true, opacity: 0.25 })));
 [0.62, 0.5, 0.4].forEach((r, i) => { const t = new THREE.Mesh(new THREE.TorusGeometry(r, 0.016, 8, 64), new THREE.MeshBasicMaterial({ color: 0xa78bfa })); t.rotation.x = i * 1.1; t.rotation.y = i * 0.7; agent.add(t); });
-agent.position.set(0, 10, 0); agent.visible = false; scene.add(agent);
+agent.position.set(0, 12, 0); agent.visible = false; scene.add(agent);
 const tags = [['Par A', '#ffcf6b', POS_A], ['Par B', '#46e3c1', POS_B], ['Agente', '#a78bfa', agent.position]].map(([t, c, p]) => { const el = document.createElement('div'); el.className = 'tag'; el.textContent = t; el.style.color = c; el.style.borderColor = c; document.body.appendChild(el); return { el, p }; });
 
 function deform(sc, S, time) {
   const pos = sc.geo.attributes.position.array, base = sc.base;
-  const s = Math.pow(1.9, (S.st - 0.5) * 2), sxz = 1 / Math.sqrt(s), e = 2 + 9 * S.sharp, tw = S.tw * 1.7, rug = S.rug, br = 1 + 0.05 * LV.n;
+  const s = Math.pow(1.8, (S.st - 0.5) * 2), sxz = 1 / Math.sqrt(s), e = 2 + 9 * S.sharp, tw = S.tw * 1.7, rug = S.rug, br = 1 + 0.05 * LV.n;
   for (let i = 0; i < pos.length; i += 3) {
     let x = base[i], y = base[i + 1], z = base[i + 2];
-    let r = 1.35 / Math.pow(Math.pow(Math.abs(x), e) + Math.pow(Math.abs(y), e) + Math.pow(Math.abs(z), e), 1 / e);
-    r *= 1 + 0.07 * Math.sin(x * 3 + time * 0.6) * Math.sin(y * 4 - time * 0.4) * Math.sin(z * 3 + time * 0.5);   // respira siempre
+    let r = 1.15 / Math.pow(Math.pow(Math.abs(x), e) + Math.pow(Math.abs(y), e) + Math.pow(Math.abs(z), e), 1 / e);
+    r *= 1 + 0.07 * Math.sin(x * 3 + time * 0.6) * Math.sin(y * 4 - time * 0.4) * Math.sin(z * 3 + time * 0.5);
     if (rug > 0) r *= 1 + rug * 0.2 * (Math.sin(x * 9 + time * 0.9) * Math.sin(y * 11 - time * 0.7) * Math.sin(z * 10 + time * 0.5) + 0.5 * Math.sin(x * 23 + y * 19 + time) * Math.sin(z * 21 - y * 17));
     x *= r * sxz * br; y *= r * s * br; z *= r * sxz * br;
     if (tw > 0) { const a = tw * y, c = Math.cos(a), sn = Math.sin(a); const nx = x * c - z * sn; z = x * sn + z * c; x = nx; }
@@ -217,21 +274,30 @@ function deform(sc, S, time) {
   }
   sc.geo.attributes.position.needsUpdate = true; sc.geo.computeVertexNormals();
 }
-const satPos = (i, time, out) => { const a = time * (0.35 + i * 0.07) + i * 1.7, r = 3.1 + 0.3 * Math.sin(time * 0.5 + i); return out.set(Math.cos(a) * r, CORE.y + 0.9 * Math.sin(time * 0.4 + i * 2.1), Math.sin(a) * r); };
+const satPos = (i, time, out) => { const a = time * (0.35 + i * 0.07) + i * 1.7, r = 3.9 + 0.3 * Math.sin(time * 0.5 + i); return out.set(Math.cos(a) * r, CORE.y + 1.1 * Math.sin(time * 0.4 + i * 2.1), Math.sin(a) * r); };
 const v3 = new THREE.Vector3(), v3b = new THREE.Vector3();
 function updSculpt(sc, S, time) {
   deform(sc, S, time);
   sc.grp.rotation.y = time * 0.22;
+  const E = S.env; E.ring *= 0.9; E.cor *= 0.86; E.mal *= 0.96;
+  sc.a.ring += (S.ring - sc.a.ring) * 0.05; sc.a.cor += (S.cor - sc.a.cor) * 0.05; sc.a.mal += (S.mal - sc.a.mal) * 0.04;
+  sc.ring.userData.on = sc.a.ring > 0.02; sc.ring.scale.setScalar(sc.a.ring * (0.8 + 0.45 * S.st) * (1 + 0.1 * E.ring));
+  sc.ring.rotation.set(1.15 + S.tw * 0.9 + Math.sin(time * 0.3) * 0.15, time * 0.25, time * 0.4);
+  const cl = sc.a.cor * (0.7 + 1.5 * S.rug + 1.1 * E.cor), cw = sc.a.cor * (1 + 0.5 * S.sharp);
+  sc.cones.forEach((m) => { m.userData.on = sc.a.cor > 0.02; m.scale.set(cw, cl, cw); });
+  sc.shell.userData.on = sc.a.mal > 0.02; sc.shell.scale.setScalar(sc.a.mal * (1 + 0.06 * E.mal + 0.08 * S.sharp)); sc.shell.rotation.set(time * 0.07, -time * 0.11, 0);
+  sc.shell.children[0].material.opacity = 0.22 + 0.4 * E.mal; sc.shell.children[1].material.opacity = 0.35 + 0.6 * E.mal;
   sc.sats.forEach((o, i) => {
-    const on = i < S.sats; o.s += ((on ? 1 : 0) - o.s) * 0.08; o.m.visible = o.ln.visible = o.s > 0.02;
+    const on = i < S.sats; o.s += ((on ? 1 : 0) - o.s) * 0.08; o.on = o.s > 0.02;
     S.pulse[i] *= 0.9; satPos(i, time, o.m.position); o.m.scale.setScalar(o.s * (1 + 1.3 * S.pulse[i])); o.m.material.emissiveIntensity = 0.5 + 2.5 * S.pulse[i]; o.m.rotation.y = time + i;
     const p = o.ln.geometry.attributes.position.array; p[0] = CORE.x; p[1] = CORE.y; p[2] = CORE.z; p[3] = o.m.position.x; p[4] = o.m.position.y; p[5] = o.m.position.z; o.ln.geometry.attributes.position.needsUpdate = true; o.ln.material.opacity = 0.15 + 0.7 * S.pulse[i];
   });
 }
+function showSculpt(sc, on) { sc.all.visible = on; if (!on) return; sc.ring.visible = sc.ring.userData.on; sc.shell.visible = sc.shell.userData.on; sc.cones.forEach((m) => (m.visible = m.userData.on)); sc.sats.forEach((o) => { o.m.visible = o.ln.visible = o.on; }); }
 function beamUpd(av, from, time, k) { av.beam.material.opacity = av.act * 0.85; const p = av.beam.geometry.attributes.position.array; v3.set(Math.sin(time * 1.3 + k) * 0.9, CORE.y + Math.cos(time * 1.1 + k) * 1.0, Math.cos(time * 1.3 + k) * 0.9);
-  p[0] = from.x; p[1] = from.y - 0.5; p[2] = from.z; p[3] = v3.x; p[4] = v3.y; p[5] = v3.z; av.beam.geometry.attributes.position.needsUpdate = true; }
+  p[0] = from.x; p[1] = from.y - 0.6; p[2] = from.z; p[3] = v3.x; p[4] = v3.y; p[5] = v3.z; av.beam.geometry.attributes.position.needsUpdate = true; }
 
-// ---------- sonido: Csound sintetiza; Web Audio lo sitúa en el espacio ----------
+// ---------- sonido: Csound sintetiza los cuatro objetos y las voces; Web Audio los sitúa en el espacio ----------
 const ORC = `
 sr = 48000
 ksmps = 64
@@ -262,7 +328,7 @@ instr 1
   asum = acar + acar2 + asub + anb * krug * 1.6
   afl moogladder asum, kcut, 0.3
   atr = afl * (1 - ktw * 0.3 * (0.5 + 0.5 * klfo))
-  gaC = gaC + atr * kamp * 0.55
+  gaC = gaC + atr * kamp * 0.5
 endin
 instr 2
   ifr = p4
@@ -271,6 +337,32 @@ instr 2
   a1 oscili p5, ifr + amod
   a2 oscili p5 * 0.4, ifr * 2.005
   gaV = gaV + (a1 + a2) * aenv
+endin
+instr 3
+  ist chnget "st"
+  aenv expseg 1, p3, 0.01
+  a1 pluck p5, p4, p4, 0, 1
+  a2 butterlp a1, 1200 + 5000 * ist
+  gaC = gaC + a2 * aenv
+endin
+instr 4
+  irug chnget "rug"
+  kf expseg p4 * 4, 0.05, p4, p3, p4 * 0.9
+  aenv expseg 1, p3, 0.001
+  a1 oscili p5, kf
+  anz noise p5 * (0.15 + 0.8 * irug), 0
+  aen2 expseg 1, 0.05, 0.001, p3, 0.001
+  anh butterhp anz, 1800
+  gaV = gaV + a1 * aenv + anh * aen2
+endin
+instr 5
+  ish chnget "sharp"
+  aenv expseg 1, p3, 0.001
+  a1 oscili 1, p4
+  a2 oscili 0.6, p4 * 2.76
+  a3 oscili 0.4 + 0.4 * ish, p4 * 5.4
+  a4 oscili 0.25 + 0.5 * ish, p4 * 8.93
+  gaV = gaV + (a1 + a2 + a3 + a4) * aenv * p5
 endin
 instr 99
   arc, ar2 reverbsc gaC, gaC, 0.82, 9000
@@ -287,12 +379,12 @@ async function audioStart() {
   ac = new AudioContext();
   cs = await Csound({ audioContext: ac, autoConnect: false });
   await cs.setOption('-odac'); await cs.setOption('-d');
-  const r = await cs.compileOrc(ORC); window.__orc = r;
+  window.__orc = await cs.compileOrc(ORC);
   await cs.start();
   const node = await cs.getNode(), sp = ac.createChannelSplitter(2);
   master = ac.createGain(); master.gain.value = 0; master.gain.linearRampToValueAtTime(0.9, ac.currentTime + 1.2);
   const comp = ac.createDynamicsCompressor(); master.connect(comp); comp.connect(ac.destination);
-  const mkPan = () => { const p = ac.createPanner(); p.panningModel = 'HRTF'; p.distanceModel = 'inverse'; p.refDistance = 4; p.rolloffFactor = 0.7; p.connect(master); return p; };
+  const mkPan = () => { const p = ac.createPanner(); p.panningModel = 'HRTF'; p.distanceModel = 'inverse'; p.refDistance = 5; p.rolloffFactor = 0.7; p.connect(master); return p; };
   panC = mkPan(); panV = mkPan(); anC = ac.createAnalyser(); anC.fftSize = 2048; anC.smoothingTimeConstant = 0.5; td = new Float32Array(1024); fd = new Uint8Array(1024);
   node.connect(sp); sp.connect(panC, 0); sp.connect(panV, 1); sp.connect(anC, 0);
   panC.positionX.value = CORE.x; panC.positionY.value = CORE.y; panC.positionZ.value = CORE.z;
@@ -312,59 +404,65 @@ function audioUpdate(now) {
   anC.getByteFrequencyData(fd); let a = 0, w = 0; for (let k = 1; k < 400; k++) { a += fd[k] * k; w += fd[k]; }
   const b = w > 0 ? Math.min(1, (a / w) * (ac.sampleRate / 2048) / 2200) : 0; LV.b += (b - LV.b) * 0.15;
 }
-// el agente corre del lado de A: decide, toca en Csound y avisa a B por la red
-let nextNote = 0, noteK = 0;
-const PAT = [0, 2, 1, 3, 2, 0, 3, 1, 2, 3, 0, 1];
-function agentNotes(t, time) {
-  if (!csReady || SA.sats === 0 || t > END) return;
-  if (t < nextNote) return;
-  const dens = t > 44 ? 0.26 : 0.52; nextNote = t + dens;
-  const i = PAT[noteK++ % PAT.length] % SA.sats, f = SAT_F[i] * (noteK % 7 === 0 ? 2 : 1);
-  cs.inputMessage(`i 2 0 2.2 ${f} 0.2`);
-  SA.pulse[i] = 1; sendA({ k: 'pulse', i });
-  satPos(i, time, v3); const tt = ac.currentTime; panV.positionX.setTargetAtTime(v3.x, tt, 0.03); panV.positionY.setTargetAtTime(v3.y, tt, 0.03); panV.positionZ.setTargetAtTime(v3.z, tt, 0.03);
+// el reloj de la pieza corre del lado de A: toca en Csound y avisa a B por la red
+const ARP = [164.81, 246.94, 196, 329.63, 293.66, 246.94, 392, 329.63], CPAT = [1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0], BELL = [659.25, 987.77, 783.99, 1174.66], SPAT = [0, 2, 1, 3, 2, 0, 3, 1, 2, 3, 0, 1];
+let tick = -1, noteK = 0;
+function moveV(p) { const tt = ac.currentTime; panV.positionX.setTargetAtTime(p.x, tt, 0.03); panV.positionY.setTargetAtTime(p.y, tt, 0.03); panV.positionZ.setTargetAtTime(p.z, tt, 0.03); }
+function clock(t, time) {
+  if (!csReady || t > END) return;
+  const k = Math.floor(t / 0.25); if (k === tick) return; tick = k;
+  const dense = t > VR0;
+  if (SA.ring && (dense || k % 2 === 0)) { cs.inputMessage(`i 3 0 1.8 ${ARP[(dense ? k : k / 2) % 8]} 0.2`); SA.env.ring = 1; sendA({ k: 'ev', p: 'ring' }); }
+  if (SA.cor && CPAT[k % 16]) { cs.inputMessage(`i 4 0 0.45 ${k % 16 === 0 ? 55 : 82.4} 0.3`); SA.env.cor = 1; sendA({ k: 'ev', p: 'cor' }); moveV(v3.set(0, CORE.y + 1.6, 0)); }
+  if (SA.mal && k % 8 === 4) { cs.inputMessage(`i 5 0 4 ${BELL[(k >> 3) % 4]} 0.045`); SA.env.mal = 1; sendA({ k: 'ev', p: 'mal' }); moveV(v3.set(2.6 * Math.cos(k), CORE.y, 2.6 * Math.sin(k))); }
+  if (SA.sats && (dense || k % 2 === 1)) { const i = SPAT[noteK++ % SPAT.length] % SA.sats, f = SAT_F[i] * (noteK % 7 === 0 ? 2 : 1);
+    cs.inputMessage(`i 2 0 2.2 ${f} 0.17`); SA.pulse[i] = 1; sendA({ k: 'pulse', i }); moveV(satPos(i, time, v3)); }
 }
 
 // ---------- interfaz ----------
 const capEl = document.querySelector('#cap span'), codeEl = $('code'), hstEl = $('hst');
 let started = false, tStart = 0, typed = -1, listenB = false, vrOn = false, endFade = false;
 const fmt = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
-function reset() { Object.assign(SA, mkState()); Object.assign(SB, mkState()); runHydra(hyA, H0); runHydra(hyB, H0); typed = -1; nextNote = 0; noteK = 0; codeEl.textContent = H0; hstEl.textContent = ''; listenB = false; endFade = false;
+function reset() { Object.assign(SA, mkState()); Object.assign(SB, mkState()); runHydra(hyA, INIT); runHydra(hyB, INIT); typed = -1; tick = -1; noteK = 0; listenB = false; endFade = false;
   if (ac) { setListener(POS_A, 0.2); master.gain.setTargetAtTime(0.9, ac.currentTime, 0.4); } }
 function script(t, time) {
-  // A mueve la forma y la envía; B mueve la textura de la superficie y la envía. Cada par aplica lo propio al instante.
   const pst = SA.st, ptw = SA.tw, prug = SB.rug, psh = SB.sharp;
   SA.st = key(K.st, t); SA.tw = key(K.tw, t); sendA({ k: 'f', st: SA.st, tw: SA.tw });
   SB.rug = key(K.rug, t); SB.sharp = key(K.sharp, t); sendB({ k: 'f', rug: SB.rug, sharp: SB.sharp });
-  avA.act += ((Math.abs(SA.st - pst) + Math.abs(SA.tw - ptw) > 0.0006 ? 1 : 0) - avA.act) * 0.1;
-  avB.act += ((Math.abs(SB.rug - prug) + Math.abs(SB.sharp - psh) > 0.0006 ? 1 : 0) - avB.act) * 0.1;
-  // B escribe Hydra
-  let shown = H0, st = '';
-  TYPE.forEach(([t0, code], i) => { if (t >= t0) { const n = Math.floor((t - t0) * 40); shown = code.slice(0, n) + (n < code.length ? '▌' : ''); st = '';
-    if (n >= code.length + 14) { st = '▶ ejecutado · enviado al otro par'; if (typed < i) { typed = i; SB.code = code; runHydra(hyB, code); sendB({ k: 'h', code }); } } } });
+  avA.act += ((Math.abs(SA.st - pst) + Math.abs(SA.tw - ptw) > 0.0006 || (t > RING_T && t < RING_T + 2) || (t > MAL_T && t < MAL_T + 2) ? 1 : 0) - avA.act) * 0.1;
+  avB.act += ((Math.abs(SB.rug - prug) + Math.abs(SB.sharp - psh) > 0.0006 || (t > COR_T && t < COR_T + 2) ? 1 : 0) - avB.act) * 0.1;
+  // objetos: A añade anillo y malla; B añade la corona
+  if (t >= RING_T && !SA.ring) { SA.ring = 1; sendA({ k: 'obj', p: 'ring' }); }
+  if (t >= MAL_T && !SA.mal) { SA.mal = 1; sendA({ k: 'obj', p: 'mal' }); }
+  if (t >= COR_T && !SB.cor) { SB.cor = 1; sendB({ k: 'obj', p: 'cor' }); }
+  // B escribe Hydra, un bloque por objeto
+  let shown = '// cuatro salidas: o0, o1, o2, o3\n// una por cada objeto de la escultura', st = '', cur = -1;
+  TYPE_T.forEach((t0, i) => { if (t >= t0) { cur = i; const code = BLOCKS[i], n = Math.floor((t - t0) * CPS); shown = code.slice(0, n) + (n < code.length ? '▌' : ''); st = '';
+    if (n >= code.length + 14) { st = '▶ ejecutado · enviado al otro par'; if (typed < i) { typed = i; runHydra(hyB, code); sendB({ k: 'h', code }); } } } });
   codeEl.textContent = shown; hstEl.textContent = st;
+  document.querySelectorAll('#tabs span').forEach((el, i) => { el.classList.toggle('on', i === cur); el.classList.toggle('done', i < cur || (i === cur && typed >= i)); });
+  [1, SA.ring, SA.cor, SA.mal].forEach((v, i) => $('parts').children[i].classList.toggle('on', !!v));
   // agente
   const ns = SAT_T.filter((x) => t >= x).length; if (ns !== SA.sats) { SA.sats = ns; sendA({ k: 'sat', n: ns }); }
-  agentNotes(t, time);
-  $('agent').classList.toggle('on', t >= AG_T + 1 && t < 37.5);
+  clock(t, time);
+  $('agent').classList.toggle('on', t >= AG_T + 1 && t < 38);
   if (!listenB && t >= LISTEN_B && t < VR0) { listenB = true; setListener(POS_B, 0.5); }
   if (listenB && t >= VR0) { listenB = false; setListener(POS_VR, 0.5); }
   vrOn = t >= VR0 && t < VR1; document.body.classList.toggle('vr', vrOn);
   if (!endFade && t >= DUR - 2.2 && ac) { endFade = true; master.gain.setTargetAtTime(0, ac.currentTime, 0.6); }
   let c = ''; for (const q of CAPS) if (t >= q[0]) c = q[1]; capEl.textContent = c;
   document.querySelectorAll('#layers span').forEach((el) => el.classList.toggle('on', t >= LAYER_ON[el.dataset.k]));
-  const ph = t < 27 ? 0 : t < 57 ? 1 : 2; document.querySelectorAll('#phase .nm b').forEach((el, i) => el.classList.toggle('on', i === ph));
+  const ph = t < 30 ? 0 : t < 58.5 ? 1 : 2; document.querySelectorAll('#phase .nm b').forEach((el, i) => el.classList.toggle('on', i === ph));
   document.querySelector('#phase .bar i').style.width = (t / DUR * 100) + '%'; $('ck').textContent = fmt(t);
 }
-$('agent').querySelector('p').textContent = '«La escultura ocupa el registro grave. Voy a responder en el agudo, con cuatro voces que giran a su alrededor.»';
-codeEl.textContent = H0;
+$('agent').querySelector('p').textContent = '«La escultura ocupa el registro grave y el medio. Voy a responder en el agudo, con cuatro voces que giran a su alrededor.»';
+codeEl.textContent = '// cuatro salidas: o0, o1, o2, o3\n// una por cada objeto de la escultura';
 
 function resize() { renderer.setSize(innerWidth, innerHeight, false); }
 addEventListener('resize', resize); resize();
 function place(cam, pos, look) { cam.position.copy(pos); cam.lookAt(look); }
-function tagAt(tg, cam, x0, w, show) { v3.copy(tg.p); v3.y += 1.25; v3.project(cam); const ok = show && v3.z < 1 && Math.abs(v3.x) < 0.96 && Math.abs(v3.y) < 0.9;
-  if (ok) { tg.el.style.display = 'block'; tg.el.style.left = (x0 + (v3.x * 0.5 + 0.5) * w) + 'px'; tg.el.style.top = (TOP + (-v3.y * 0.5 + 0.5) * (innerHeight - TOP)) + 'px'; } return ok; }
 let TOP = 0, last = 0;
+function tagAt(tg, cam, x0, w) { v3.copy(tg.p); v3.y += 1.35; v3.project(cam); if (v3.z < 1 && Math.abs(v3.x) < 0.94 && Math.abs(v3.y) < 0.9) { tg.el.style.display = 'block'; tg.el.style.left = (x0 + (v3.x * 0.5 + 0.5) * w) + 'px'; tg.el.style.top = (TOP + (-v3.y * 0.5 + 0.5) * (innerHeight - TOP)) + 'px'; } }
 const right = new THREE.Vector3();
 function frame(now) {
   requestAnimationFrame(frame);
@@ -375,40 +473,36 @@ function frame(now) {
   try { hyA.h.tick(dt); hyB.h.tick(dt); } catch (e) {}
   scA.tex.needsUpdate = scB.tex.needsUpdate = true;
   updSculpt(scA, SA, time); updSculpt(scB, SB, time);
-  glow.scale.setScalar(7 + 4 * LV.n); glow.material.opacity = 0.25 + 0.5 * LV.n;
-  window.__dust.rotation.y = time * 0.01;
-  // agente
+  glow.scale.setScalar(8 + 4 * LV.n); glow.material.opacity = 0.25 + 0.5 * LV.n;
+  dust.rotation.y = time * 0.01;
   const ag = started && t >= AG_T && t < END + 2; agent.visible = ag;
-  if (ag) { const yT = t < END ? 4.5 + 0.15 * Math.sin(time) : 9; agent.position.y += (yT - agent.position.y) * 0.04; agent.children.forEach((c, i) => { if (i) { c.rotation.x += 0.01 * i; c.rotation.z += 0.013; } }); } else agent.position.y = 9;
+  if (ag) { const yT = t < END ? 6.3 + 0.15 * Math.sin(time) : 12; agent.position.y += (yT - agent.position.y) * 0.04; agent.children.forEach((c, i) => { if (i) { c.rotation.x += 0.01 * i; c.rotation.z += 0.013; } }); } else agent.position.y = 12;
   beamUpd(avA, vrOn ? POS_VR : POS_A, time, 0); beamUpd(avB, POS_B, time, 2);
-  // $ paneles
   $('b_st').style.width = SA.st * 100 + '%'; $('b_tw').style.width = SA.tw * 100 + '%'; $('b_rug').style.width = SA.rug * 100 + '%'; $('b_sharp').style.width = SA.sharp * 100 + '%';
   $('cs').textContent = 'filtro  ' + String(Math.round(500 * Math.pow(2.8, (SA.st - 0.5) * 4) + 300)).padStart(5) + ' Hz\níndice FM ' + (0.15 + 5.5 * SA.sharp).toFixed(2) + '\nruido     ' + (SA.rug * 1.6).toFixed(2);
   $('nmsg').textContent = nmsg.toLocaleString('es'); if (rtt !== null) $('nrtt').textContent = rtt < 1 ? '<1' : Math.round(rtt);
   $('earA').classList.toggle('on', started && !listenB && !vrOn); $('earB').classList.toggle('on', listenB);
-  // dos vistas
   const W = innerWidth, H = innerHeight; TOP = Math.round(H * 0.13); const h = H - TOP, w = W / 2;
   $('chA').firstChild.textContent = vrOn ? 'Ojo izquierdo' : 'Par A'; $('chB').firstChild.textContent = vrOn ? 'Ojo derecho' : 'Par B';
   $('chA').lastChild.style.display = $('chB').lastChild.style.display = vrOn ? 'none' : '';
   camA.aspect = camB.aspect = w / h; camA.updateProjectionMatrix(); camB.updateProjectionMatrix();
   if (vrOn) { const orb = (t - VR0) * 0.12; v3.set(POS_VR.x * Math.cos(orb) - POS_VR.z * Math.sin(orb), POS_VR.y, POS_VR.x * Math.sin(orb) + POS_VR.z * Math.cos(orb));
-    right.copy(CORE).sub(v3).cross(camA.up).normalize().multiplyScalar(0.032);
+    right.copy(CORE).sub(v3).cross(UP).normalize().multiplyScalar(0.032);
     place(camA, v3b.copy(v3).sub(right), CORE); place(camB, v3b.copy(v3).add(right), CORE); }
   else { place(camA, v3.set(POS_A.x + Math.sin(time * 0.2) * 0.3, POS_A.y, POS_A.z), LOOK); place(camB, v3.set(POS_B.x + Math.cos(time * 0.2) * 0.3, POS_B.y, POS_B.z), LOOK); }
   tags.forEach((tg) => (tg.el.style.display = 'none'));
-  const view = (cam, x0, sc, other, hideAv, showTag) => {
-    scA.grp.visible = sc === scA; scB.grp.visible = sc === scB;
-    scA.sats.forEach((o) => { o.m.visible = o.ln.visible = sc === scA && o.s > 0.02; }); scB.sats.forEach((o) => { o.m.visible = o.ln.visible = sc === scB && o.s > 0.02; });
+  const view = (cam, x0, sc, hideAv, tagI) => {
+    showSculpt(scA, sc === scA); showSculpt(scB, sc === scB);
     avA.g.visible = hideAv !== avA && !vrOn; avB.g.visible = hideAv !== avB;
     renderer.setViewport(x0, 0, w, h); renderer.setScissor(x0, 0, w, h); renderer.render(scene, cam);
-    if (!vrOn) { tagAt(tags[showTag], cam, x0, w, true); if (agent.visible) { const tg = tags[2]; if (x0 === 0) tagAt(tg, cam, x0, w, true); } }
+    if (!vrOn) { tagAt(tags[tagI], cam, x0, w); if (agent.visible && x0 === 0) tagAt(tags[2], cam, x0, w); }
   };
   renderer.setScissor(0, 0, W, H); renderer.setViewport(0, 0, W, H); renderer.clear();
-  if (vrOn) { view(camA, 0, scA, null, avA, 0); view(camB, w, scA, null, avA, 0); }
-  else { view(camA, 0, scA, avB, avA, 1); view(camB, w, scB, avA, avB, 0); }
+  if (vrOn) { view(camA, 0, scA, avA, 0); view(camB, w, scA, avA, 0); }
+  else { view(camA, 0, scA, avA, 1); view(camB, w, scB, avB, 0); }
 }
 requestAnimationFrame(frame);
-window.start = async () => { if (started) return; $('gobtn').textContent = 'Cargando Csound…'; await rtcStart(); await audioStart(); $('go').style.display = 'none'; started = true; tStart = performance.now(); window.__ready = true; };
+window.start = async () => { if (started || window.__starting) return; window.__starting = true; $('gobtn').textContent = 'Cargando Csound…'; await rtcStart(); await audioStart(); $('go').style.display = 'none'; started = true; tStart = performance.now(); window.__ready = true; };
 $('go').addEventListener('click', window.start);
 </script>
 </body>
