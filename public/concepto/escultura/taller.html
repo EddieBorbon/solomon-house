@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Taller de escultura sonora · prueba de concepto · La Casa de Salomón</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #04060b; color: #e8ecf4; font-family: Arial, Helvetica, sans-serif; overflow: hidden; }
+  #c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  #head { position: fixed; left: 20px; top: 16px; pointer-events: none; }
+  #head h1 { margin: 0; font-size: 26px; font-weight: 600; }
+  #head p { margin: 5px 0 0; font-size: 12.5px; color: #ffcf6b; letter-spacing: .06em; text-transform: uppercase; }
+  .box { position: fixed; background: rgba(8, 12, 22, .9); border: 1px solid #2a3654; border-radius: 10px; padding: 14px 16px; }
+  .tt { font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: #9fb0d0; margin-bottom: 9px; }
+  #pal { left: 20px; top: 92px; width: 190px; }
+  #pal button, .btn { display: block; width: 100%; text-align: left; margin: 0 0 6px; padding: 8px 10px; border-radius: 6px; border: 1px solid #2a3654; background: #0b1222; color: #e8ecf4; font: 14px Arial; cursor: pointer; }
+  #pal button:hover, .btn:hover { border-color: #46e3c1; }
+  #pal button small { display: block; color: #9fb0d0; font-size: 11.5px; margin-top: 2px; }
+  #pal .lim { font-size: 11.5px; color: #6f7f9f; margin: 4px 0 10px; }
+  #pal a { display: block; font-size: 12.5px; color: #9fb0d0; margin-top: 8px; }
+  #ed { right: 20px; top: 16px; width: 430px; max-height: calc(100vh - 64px); overflow: auto; }
+  #ed h2 { margin: 0 0 2px; font-size: 19px; font-weight: 600; color: #ffcf6b; }
+  #ed .fam { font-size: 12.5px; color: #9fb0d0; margin-bottom: 12px; }
+  .row { display: flex; align-items: center; gap: 10px; font-size: 13.5px; margin-top: 7px; }
+  .row span { width: 78px; } .row em { width: 150px; font-style: normal; font-size: 11.5px; color: #6f7f9f; }
+  .row input { flex: 1; accent-color: #ffcf6b; }
+  #tabs { display: flex; gap: 6px; margin: 14px 0 8px; }
+  #tabs button { flex: 1; padding: 7px; border-radius: 6px; border: 1px solid #2a3654; background: #0b1222; color: #9fb0d0; font: 600 13px Arial; cursor: pointer; }
+  #tabs button.on { background: #46e3c1; color: #04060b; border-color: #46e3c1; }
+  #what { font-size: 12px; color: #9fb0d0; line-height: 1.45; margin-bottom: 8px; min-height: 34px; }
+  #code { width: 100%; box-sizing: border-box; height: 230px; resize: vertical; background: #03050a; color: #9ff5d8; border: 1px solid #1b2540; border-radius: 6px; padding: 10px; font: 13px/1.5 Consolas, 'Courier New', monospace; outline: none; white-space: pre; tab-size: 2; }
+  #bar { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; gap: 8px; }
+  #bar button { font: 600 13px Arial; padding: 7px 12px; border-radius: 6px; border: 1px solid #46e3c1; background: #0d2a26; color: #46e3c1; cursor: pointer; }
+  #bar button.sec { border-color: #2a3654; background: #0b1222; color: #9fb0d0; }
+  #bar button.del { border-color: #7a2f3a; background: #1c0d12; color: #ff9aa8; }
+  #st { font-size: 12.5px; color: #46e3c1; margin-top: 8px; min-height: 32px; white-space: pre-wrap; line-height: 1.4; }
+  #st.err { color: #ff8a8a; }
+  #lv { height: 6px; background: #1b2540; border-radius: 6px; overflow: hidden; margin-top: 10px; } #lv i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #4cc9f0, #ffcf6b); }
+  #none { font-size: 14px; color: #9fb0d0; line-height: 1.5; }
+  #hint { position: fixed; left: 50%; transform: translateX(-50%); bottom: 16px; font-size: 13px; color: #9fb0d0; background: rgba(8, 12, 22, .85); padding: 7px 14px; border-radius: 8px; white-space: nowrap; pointer-events: none; }
+  .tag { position: fixed; transform: translate(-50%, 0); font-size: 12px; padding: 2px 8px; border-radius: 5px; background: rgba(8, 12, 22, .8); border: 1px solid #2a3654; color: #9fb0d0; white-space: nowrap; pointer-events: none; }
+  .tag.on { border-color: #ffcf6b; color: #ffcf6b; }
+  #go { position: fixed; inset: 0; display: flex; flex-direction: column; gap: 18px; text-align: center; align-items: center; justify-content: center; background: #04060bf2; cursor: pointer; z-index: 9; }
+  #go b { font-size: 38px; } #go span.tx { font-size: 17px; color: #9fb0d0; max-width: 760px; line-height: 1.5; }
+  #gobtn { font-size: 22px; padding: 10px 28px; border: 1px solid #46e3c1; color: #46e3c1; border-radius: 9px; }
+  #go a { font-size: 14px; color: #6f7f9f; }
+</style>
+<script src="hydra-synth.js"></script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="head"><h1>Taller de escultura sonora</h1><p>Prueba de concepto · hacia la nueva versión · aparte del editor</p></div>
+<div class="box" id="pal"><div class="tt">Añadir objeto sonoro</div><div id="palb"></div><div class="lim" id="lim"></div>
+  <a href="index.html">▶ Ver la pieza automática</a><a href="/">← salomonhouse.space</a></div>
+<div class="box" id="ed">
+  <div id="none">Haz clic en un objeto para editarlo, o añade uno desde la izquierda.</div>
+  <div id="sel" style="display:none">
+    <h2 id="nm"></h2><div class="fam" id="fam"></div>
+    <div class="tt">Forma</div>
+    <div class="row"><span>estirar</span><input type="range" min="0" max="1" step="0.001" data-k="st"><em>estirar()</em></div>
+    <div class="row"><span>torcer</span><input type="range" min="0" max="1" step="0.001" data-k="tw"><em>torcer()</em></div>
+    <div class="row"><span>rugosidad</span><input type="range" min="0" max="1" step="0.001" data-k="rug"><em>rugosidad()</em></div>
+    <div class="row"><span>aristas</span><input type="range" min="0" max="1" step="0.001" data-k="sharp"><em>aristas()</em></div>
+    <div id="tabs"><button data-t="hydra" class="on">Hydra · la piel</button><button data-t="csound">Csound · el sonido</button></div>
+    <div id="what"></div>
+    <textarea id="code" spellcheck="false"></textarea>
+    <div id="bar"><button id="run">▶ Ejecutar (Ctrl + Enter)</button><button id="rst" class="sec">Restaurar</button><button id="del" class="del">Eliminar</button></div>
+    <div id="lv"><i></i></div>
+    <div id="st"></div>
+  </div>
+</div>
+<div id="hint">Arrastra un objeto para moverlo · arrastra el fondo para girar · rueda para acercar</div>
+<div id="go"><b>Taller de escultura sonora</b><span class="tx">Prueba de concepto de La Casa de Salomón. Coloca objetos sonoros, deforma su forma y edita en vivo su piel (código Hydra) y su sonido (código Csound). Con sonido: mejor con audífonos.<br>Es una pieza aparte del editor: no guarda nada y es para una sola persona.</span><span id="gobtn">Clic para iniciar</span><a href="/" onclick="event.stopPropagation()">← volver a salomonhouse.space</a></div>
+<script type="module">
+import * as THREE from './three.module.js';
+import { Csound } from './csound.js';
+
+const $ = (id) => document.getElementById(id);
+const MAX = 6, PENT = [1, 1.125, 1.25, 1.5, 1.6667, 2];
+// ---------- tipos de objeto: forma, sonido (cuerpo de instrumento Csound) y piel (código Hydra) ----------
+const TYPES = {
+  esfera: { name: 'Esfera', fam: 'síntesis FM · tono continuo', base: 110, sharp: 0, col: 0x4cc9f0,
+    cs: `; FM: aristas = índice, rugosidad = inarmonía
+kf = ibase * pow(2, (kestirar - 0.5) * 2)
+amod oscili kf * (0.2 + 5 * karistas), kf * (1 + 0.41 * krugosidad)
+klfo oscili ktorcer * 0.4, 5
+asig oscili 0.3 * (1 - klfo), kf + amod`,
+    hy: `osc(16, 0.06, 1.3).kaleid(5)
+  .modulate(noise(3), () => nivel() * 0.8)
+  .hue(() => aristas() * 0.5)
+  .out()` },
+  cubo: { name: 'Cubo', fam: 'onda cuadrada con AM · tono continuo', base: 82.41, sharp: 1, col: 0xffb347,
+    cs: `; cuadrada con modulación de amplitud y filtro
+kf = ibase * pow(2, (kestirar - 0.5) * 2)
+asq vco2 0.3, kf, 10
+amd oscili 0.5, kf * (2 + krugosidad)
+asig moogladder asq * (0.5 + amd), 400 + 5000 * karistas, 0.2 + 0.5 * ktorcer`,
+    hy: `shape(4, () => 0.3 + nivel() * 0.5, 0.02).repeat(3, 3)
+  .color(1, 0.55, 0.15).rotate(() => time * 0.3)
+  .modulate(osc(8), () => rugosidad() * 0.3)
+  .out()` },
+  cono: { name: 'Cono', fam: 'membrana · un golpe por ciclo', base: 65.41, sharp: 1, col: 0xff6b4a,
+    cs: `; membrana: torcer = velocidad, aristas = barrido del golpe
+aph phasor 1.5 + 4 * ktorcer
+aenv = exp(-aph * (10 - 6 * kestirar))
+kf = ibase * pow(2, (kestirar - 0.5) * 2)
+anz noise krugosidad * 0.3, 0
+ato oscili 0.5, kf * (1 + 3 * karistas * aenv * aenv)
+asig = (ato + anz) * aenv`,
+    hy: `shape(3, () => 0.2 + nivel() * 0.8, 0.01).repeat(5, 3)
+  .color(1, 0.35, 0.1)
+  .blend(src(o0).scrollY(0.02), 0.6)
+  .out()` },
+  toro: { name: 'Toro', fam: 'cuerda · notas repetidas', base: 164.81, sharp: 0, col: 0x46e3c1,
+    cs: `; cuerda: sierra con un filtro que se cierra en cada nota
+aph phasor 2 + 3 * ktorcer
+aenv = exp(-aph * 5)
+kf = ibase * pow(2, (kestirar - 0.5) * 2)
+asw vco2 0.35, kf
+anz noise krugosidad * 0.2, 0
+asig moogladder (asw + anz) * aenv, 500 + 6000 * karistas * k(aenv), 0.3`,
+    hy: `voronoi(12, 0.5, 0.3).color(0.3, 1, 0.8)
+  .brightness(() => nivel() * 0.5 - 0.1)
+  .scrollX(() => time * 0.05)
+  .modulateScale(osc(3), () => torcer() * 0.5)
+  .out()` },
+  icosaedro: { name: 'Icosaedro', fam: 'metal · parciales inarmónicos', base: 440, sharp: 1, col: 0xa78bfa,
+    cs: `; metal: campana de cuatro parciales
+aph phasor 0.6 + 2 * ktorcer
+aenv = exp(-aph * 4)
+kf = ibase * pow(2, (kestirar - 0.5) * 2)
+a1 oscili 0.2, kf
+a2 oscili 0.15, kf * (2.76 + krugosidad)
+a3 oscili 0.1 + 0.15 * karistas, kf * 5.4
+a4 oscili 0.05 + 0.15 * karistas, kf * 8.93
+asig = (a1 + a2 + a3 + a4) * aenv`,
+    hy: `noise(5, 0.3).pixelate(16, 16).posterize(4)
+  .colorama(() => 0.02 + nivel() * 0.3)
+  .hue(() => estirar())
+  .out()` },
+};
+const WHAT = {
+  hydra: 'Código Hydra de este objeto. Funciones propias: nivel() es el volumen del objeto; estirar(), torcer(), rugosidad() y aristas() son su forma.',
+  csound: 'Cuerpo del instrumento Csound de este objeto. Debe dejar el sonido en asig. Variables: ibase (altura), kestirar, ktorcer, krugosidad, karistas (0 a 1).',
+};
+
+// ---------- escena ----------
+const canvas = $('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x04060b); scene.fog = new THREE.Fog(0x04060b, 18, 46);
+scene.add(new THREE.HemisphereLight(0xbfd4ff, 0x10131c, 0.9));
+const dl = new THREE.DirectionalLight(0xffffff, 1.4); dl.position.set(3, 6, 5); scene.add(dl);
+scene.add(new THREE.GridHelper(60, 60, 0x2a3654, 0x121a2c));
+const cam = new THREE.PerspectiveCamera(46, 1, 0.1, 120);
+const orb = { th: -0.25, ph: 0.36, r: 14, tx: 1.6, ty: 1.2, tz: 0.4 };
+function camUpd() { cam.position.set(orb.tx + orb.r * Math.sin(orb.th) * Math.cos(orb.ph), orb.ty + orb.r * Math.sin(orb.ph), orb.tz + orb.r * Math.cos(orb.th) * Math.cos(orb.ph)); cam.lookAt(orb.tx, orb.ty, orb.tz); }
+{ const n = 1200, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { p[i * 3] = (Math.random() - .5) * 36; p[i * 3 + 1] = Math.random() * 12; p[i * 3 + 2] = (Math.random() - .5) * 36; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0x8fb4ff, size: 0.04, transparent: true, opacity: 0.6 }))); }
+const selRing = new THREE.Mesh(new THREE.RingGeometry(1.55, 1.68, 64), new THREE.MeshBasicMaterial({ color: 0xffcf6b, side: THREE.DoubleSide, transparent: true, opacity: 0.9 })); selRing.rotation.x = -Math.PI / 2; selRing.visible = false; scene.add(selRing);
+const ICO = (() => { const p = new THREE.IcosahedronGeometry(1, 0).attributes.position.array, n = [];
+  for (let i = 0; i < p.length; i += 9) { const v = new THREE.Vector3(p[i] + p[i + 3] + p[i + 6], p[i + 1] + p[i + 4] + p[i + 7], p[i + 2] + p[i + 5] + p[i + 8]).normalize(); n.push(v.x, v.y, v.z); } return n; })();
+// radio de cada forma en la dirección (x, y, z); las aristas mezclan entre la esfera y la forma ideal
+function radius(id, x, y, z, sharp) {
+  if (id === 'esfera' || id === 'cubo') { const e = 2 + 9 * sharp; return 1.25 / Math.pow(Math.pow(Math.abs(x), e) + Math.pow(Math.abs(y), e) + Math.pow(Math.abs(z), e), 1 / e); }
+  const rho = Math.sqrt(x * x + z * z); let r = 9;
+  if (id === 'cono') { const den = 2.5 * rho + 1.3 * y; if (den > 1e-4) r = 1.3 * 1.5 / den; if (y < -1e-4) r = Math.min(r, 1.0 / -y); }
+  else if (id === 'icosaedro') { for (let i = 0; i < ICO.length; i += 3) { const d = x * ICO[i] + y * ICO[i + 1] + z * ICO[i + 2]; if (d > 0.05) r = Math.min(r, 1.1 / d); } }
+  return 1.2 + (Math.min(r, 3) - 1.2) * sharp;
+}
+function deform(o, time) {
+  const tor = o.type === 'toro', pos = o.geo.attributes.position.array, base = o.base, P = o.p;
+  const s = Math.pow(1.9, (P.st - 0.5) * 2), sxz = 1 / Math.sqrt(s), rug = P.rug, tw = P.tw * 1.9, e = 2 + 8 * P.sharp, br = 1 + 0.07 * o.lv;
+  for (let i = 0; i < pos.length; i += 3) {
+    let x = base[i], y = base[i + 1], z = base[i + 2], n = 0;
+    if (rug > 0) n = Math.sin(x * 9 + time * 0.9) * Math.sin(y * 11 - time * 0.7) * Math.sin(z * 10 + time * 0.5) + 0.5 * Math.sin(x * 23 + y * 19 + time) * Math.sin(z * 21 - y * 17);
+    if (tor) { const R = Math.hypot(x, y), cu = x / R, su = y / R, cv = (R - 1.0) / 0.4, sv = z / 0.4;
+      const rt = 0.4 * (1 + rug * 0.35 * n) / Math.pow(Math.pow(Math.abs(cv), e) + Math.pow(Math.abs(sv), e), 1 / e);
+      x = (1.0 + rt * cv) * cu; y = (1.0 + rt * cv) * su; z = rt * sv;
+    } else { const r = radius(o.type, x, y, z, P.sharp) * (1 + rug * 0.2 * n); x *= r; y *= r; z *= r; }
+    x *= sxz * br; y *= s * br; z *= sxz * br;
+    if (tw > 0) { const a = tw * y, c = Math.cos(a), sn = Math.sin(a); const nx = x * c - z * sn; z = x * sn + z * c; x = nx; }
+    pos[i] = x; pos[i + 1] = y; pos[i + 2] = z;
+  }
+  o.geo.attributes.position.needsUpdate = true; o.geo.computeVertexNormals();
+}
+
+// ---------- Hydra: un lienzo por ranura (se reutilizan) ----------
+const HY = [];
+function hydraFor(slot) { if (!HY[slot]) { const cv = document.createElement('canvas'); cv.width = cv.height = 512; HY[slot] = { cv, h: new Hydra({ canvas: cv, makeGlobal: false, detectAudio: false, autoLoop: false, enableStreamCapture: false, width: 512, height: 512 }) }; } return HY[slot]; }
+function runHydra(o, code) {
+  const fn = [() => o.lv, () => o.p.st, () => o.p.tw, () => o.p.rug, () => o.p.sharp];
+  try { new Function('s', 'nivel', 'estirar', 'torcer', 'rugosidad', 'aristas', 'with (s) {\n' + code + '\n}')(o.hy.h.synth, ...fn); o.hy.h.tick(16); o.hyCode = code; return null; }
+  catch (e) { try { new Function('s', 'nivel', 'estirar', 'torcer', 'rugosidad', 'aristas', 'with (s) {\n' + o.hyCode + '\n}')(o.hy.h.synth, ...fn); } catch (_) {} return e.message; }
+}
+
+// ---------- Csound: un instrumento por objeto, que se puede reescribir en vivo ----------
+const BASE_ORC = `
+sr = 48000
+ksmps = 64
+nchnls = 2
+0dbfs = 1
+gaL init 0
+gaR init 0
+instr 99
+  aL, aR reverbsc gaL, gaR, 0.8, 9000
+  outs (gaL + aL * 0.25) * 0.7, (gaR + aR * 0.25) * 0.7
+  gaL = 0
+  gaR = 0
+endin
+schedule(99, 0, -1)
+`;
+const wrap = (o, body) => `
+instr ${10 + o.slot}
+  ibase = ${o.freq.toFixed(3)}
+  kst0 chnget "st${o.slot}"
+  ktw0 chnget "tw${o.slot}"
+  krg0 chnget "rug${o.slot}"
+  ksh0 chnget "sharp${o.slot}"
+  kpn0 chnget "pan${o.slot}"
+  kgn0 chnget "gan${o.slot}"
+  kestirar port kst0, 0.06
+  ktorcer port ktw0, 0.06
+  krugosidad port krg0, 0.06
+  karistas port ksh0, 0.06
+  kpan port kpn0, 0.05
+  kgan port kgn0, 0.05
+${body}
+  kamp linsegr 0, 0.3, 1, 0.3, 0
+  asig = asig * kamp
+  krms rms asig
+  chnset krms, "niv${o.slot}"
+  gaL = gaL + asig * sqrt(1 - kpan) * kgan
+  gaR = gaR + asig * sqrt(kpan) * kgan
+endin
+`;
+let ac, cs, ready = false, msgs = [];
+async function audioStart() {
+  ac = new AudioContext();
+  cs = await Csound({ audioContext: ac });
+  cs.on('message', (m) => { msgs.push(String(m)); if (msgs.length > 40) msgs.shift(); });
+  await cs.setOption('-odac'); await cs.setOption('-d');
+  await cs.compileOrc(BASE_ORC); await cs.start();
+  if (ac.state === 'suspended') await ac.resume();
+  ready = true;
+}
+async function runCsound(o, body) {
+  msgs = [];
+  const r = await cs.compileOrc(wrap(o, body));
+  if (r !== 0) { await new Promise((x) => setTimeout(x, 120)); const e = msgs.filter((m) => /error|syntax|unexpected|not defined|undefined/i.test(m)).slice(0, 3).join('\n').trim().replace(/line (\d+)/g, (m, n) => 'línea ' + Math.max(1, n - 15) + ' de tu código'); return e || 'Csound no pudo compilar el instrumento.'; }
+  o.csCode = body;
+  if (o.playing) await cs.inputMessage(`i -${10 + o.slot} 0 0`);
+  await cs.inputMessage(`i ${10 + o.slot} 0.05 -1`); o.playing = true;
+  return null;
+}
+
+// ---------- objetos ----------
+const OBJ = [], SPOT = [[-3.6, 0], [0.4, -3.2], [4.4, 0], [-1.8, 3.4], [2.6, 3.4], [0.4, 0.4]];
+let sel = null, tab = 'hydra';
+const freeSlot = () => { for (let s = 1; s <= MAX; s++) if (!OBJ.some((o) => o.slot === s)) return s; return 0; };
+async function addObj(type, x, z, quiet) {
+  const slot = freeSlot(); if (!slot) return null;
+  const T = TYPES[type], same = OBJ.filter((o) => o.type === type).length;
+  const geo = type === 'toro' ? new THREE.TorusGeometry(1.0, 0.4, 40, 120) : new THREE.SphereGeometry(1, 96, 64);
+  const o = { type, slot, geo, base: geo.attributes.position.array.slice(), p: { st: 0.5, tw: 0, rug: 0, sharp: T.sharp }, lv: 0, freq: T.base * PENT[same % PENT.length], hyCode: T.hy, csCode: T.cs, playing: false, name: T.name + (same ? ' ' + (same + 1) : '') };
+  o.hy = hydraFor(slot);
+  const tex = new THREE.CanvasTexture(o.hy.cv); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = tex.wrapT = THREE.RepeatWrapping; if (type !== 'toro') tex.repeat.set(2, 1); else tex.repeat.set(4, 1);
+  o.tex = tex;
+  o.mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: 0.8, roughness: 0.45, metalness: 0.1, flatShading: type === 'icosaedro' }));
+  o.mesh.position.set(x, 1.6, z); o.mesh.userData.o = o; o.mesh.scale.setScalar(0.01); scene.add(o.mesh);
+  o.tag = document.createElement('div'); o.tag.className = 'tag'; o.tag.textContent = o.name; document.body.appendChild(o.tag);
+  OBJ.push(o);
+  runHydra(o, T.hy);
+  ['st', 'tw', 'rug', 'sharp'].forEach((k) => cs.setControlChannel(k + slot, o.p[k])); cs.setControlChannel('pan' + slot, 0.5); cs.setControlChannel('gan' + slot, 0.5);
+  await runCsound(o, T.cs);
+  palUpd(); if (!quiet) select(o);
+  return o;
+}
+async function delObj(o) {
+  if (o.playing) await cs.inputMessage(`i -${10 + o.slot} 0 0`);
+  scene.remove(o.mesh); o.geo.dispose(); o.mesh.material.dispose(); o.tex.dispose(); o.tag.remove();
+  OBJ.splice(OBJ.indexOf(o), 1); if (sel === o) select(null); palUpd();
+}
+function palUpd() { $('lim').textContent = OBJ.length + ' de ' + MAX + ' objetos' + (OBJ.length >= MAX ? ' · elimina uno para añadir otro' : ''); }
+const codeEl = $('code'), stEl = $('st');
+function say(t, err) { stEl.className = err ? 'err' : ''; stEl.textContent = t || ''; }
+function select(o) {
+  sel = o; $('none').style.display = o ? 'none' : ''; $('sel').style.display = o ? '' : 'none'; selRing.visible = !!o;
+  OBJ.forEach((x) => x.tag.classList.toggle('on', x === o));
+  if (!o) return;
+  $('nm').textContent = o.name; $('fam').textContent = TYPES[o.type].fam + ' · ' + Math.round(o.freq) + ' Hz';
+  document.querySelectorAll('#ed input[type=range]').forEach((el) => (el.value = o.p[el.dataset.k]));
+  showTab(tab); say('');
+}
+function showTab(t) { tab = t; document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === t)); $('what').textContent = WHAT[t]; if (sel) codeEl.value = t === 'hydra' ? (sel.hyDraft ?? sel.hyCode) : (sel.csDraft ?? sel.csCode); }
+codeEl.addEventListener('input', () => { if (sel) sel[tab === 'hydra' ? 'hyDraft' : 'csDraft'] = codeEl.value; });
+document.querySelectorAll('#tabs button').forEach((b) => b.addEventListener('click', () => { showTab(b.dataset.t); say(''); }));
+async function run() {
+  if (!sel) return; const o = sel, code = codeEl.value;
+  if (tab === 'hydra') { const e = runHydra(o, code); if (e) say('Error en Hydra: ' + e + '\nSigue activa la versión anterior.', true); else { o.hyDraft = undefined; say('▶ Hydra ejecutado: la piel cambió.'); } }
+  else { say('Compilando…'); const e = await runCsound(o, code); if (e) say('Error en Csound:\n' + e + '\nSigue sonando la versión anterior.', true); else { o.csDraft = undefined; say('▶ Csound compilado: el instrumento cambió.'); } }
+}
+$('run').addEventListener('click', run);
+codeEl.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); run(); } e.stopPropagation(); });
+$('rst').addEventListener('click', () => { if (!sel) return; codeEl.value = TYPES[sel.type][tab === 'hydra' ? 'hy' : 'cs']; run(); });
+$('del').addEventListener('click', () => sel && delObj(sel));
+document.querySelectorAll('#ed input[type=range]').forEach((el) => el.addEventListener('input', () => { if (!sel) return; sel.p[el.dataset.k] = +el.value; cs.setControlChannel(el.dataset.k + sel.slot, +el.value); }));
+Object.entries(TYPES).forEach(([id, T]) => { const b = document.createElement('button'); b.innerHTML = T.name + '<small>' + T.fam + '</small>'; b.dataset.type = id;
+  b.addEventListener('click', () => { if (!ready || OBJ.length >= MAX) return; const q = SPOT[freeSlot() - 1]; addObj(id, q[0], q[1]); }); $('palb').appendChild(b); });
+
+// ---------- ratón: mover objetos, girar la vista ----------
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -1.6), hit = new THREE.Vector3();
+let drag = null, orbit = null, moved = false;
+const setMouse = (e) => { mouse.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(mouse, cam); };
+canvas.addEventListener('pointerdown', (e) => { setMouse(e); moved = false; const h = ray.intersectObjects(OBJ.map((o) => o.mesh))[0];
+  if (h) { const o = h.object.userData.o; select(o); ray.ray.intersectPlane(plane, hit); drag = { o, dx: o.mesh.position.x - hit.x, dz: o.mesh.position.z - hit.z }; } else orbit = { x: e.clientX, y: e.clientY };
+  canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointermove', (e) => { moved = true;
+  if (drag) { setMouse(e); if (ray.ray.intersectPlane(plane, hit)) { drag.o.mesh.position.x = Math.max(-12, Math.min(12, hit.x + drag.dx)); drag.o.mesh.position.z = Math.max(-12, Math.min(12, hit.z + drag.dz)); } }
+  else if (orbit) { orb.th -= (e.clientX - orbit.x) * 0.006; orb.ph = Math.max(0.05, Math.min(1.35, orb.ph + (e.clientY - orbit.y) * 0.005)); orbit.x = e.clientX; orbit.y = e.clientY; } });
+canvas.addEventListener('pointerup', () => { if (orbit && !moved) select(null); drag = orbit = null; });
+canvas.addEventListener('wheel', (e) => { e.preventDefault(); orb.r = Math.max(5, Math.min(28, orb.r * (1 + e.deltaY * 0.001))); }, { passive: false });
+
+// ---------- bucle ----------
+function resize() { renderer.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+const v3 = new THREE.Vector3(); let last = 0, lastCh = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  const time = now / 1000, dt = Math.min(50, now - (last || now)); last = now;
+  camUpd();
+  const chan = ready && now - lastCh > 40; if (chan) lastCh = now;
+  OBJ.forEach((o) => {
+    try { o.hy.h.tick(dt); } catch (e) {}
+    o.tex.needsUpdate = true; deform(o, time);
+    const s = o.mesh.scale.x; o.mesh.scale.setScalar(s + (1 - s) * 0.1);
+    o.mesh.rotation.y = time * 0.3 + o.slot; o.mesh.rotation.x = o.type === 'toro' ? 0.9 + Math.sin(time * 0.3) * 0.15 : Math.sin(time * 0.23 + o.slot) * 0.12;
+    if (chan) {   // dónde suena: paneo y distancia según la cámara; y el volumen real que devuelve Csound
+      v3.copy(o.mesh.position).applyMatrix4(cam.matrixWorldInverse); const d = v3.length();
+      cs.setControlChannel('pan' + o.slot, 0.5 + 0.45 * (v3.x / Math.max(d, 0.001))); cs.setControlChannel('gan' + o.slot, (v3.z > 0 ? 0.7 : 1) * 4.2 / (4.2 + d));
+      cs.getControlChannel('niv' + o.slot).then((v) => { const n = Math.min(1, (v || 0) * 3.6); o.lv += (n - o.lv) * (n > o.lv ? 0.6 : 0.25); }).catch(() => {});
+    }
+    v3.copy(o.mesh.position); v3.y -= 1.9; v3.project(cam); o.tag.style.display = v3.z < 1 ? '' : 'none'; o.tag.style.left = ((v3.x * 0.5 + 0.5) * innerWidth) + 'px'; o.tag.style.top = ((-v3.y * 0.5 + 0.5) * innerHeight) + 'px';
+  });
+  if (sel) { selRing.position.set(sel.mesh.position.x, 0.02, sel.mesh.position.z); $('lv').firstChild.style.width = sel.lv * 100 + '%'; }
+  renderer.render(scene, cam);
+}
+requestAnimationFrame(frame);
+window.start = async () => { if (window.__starting) return; window.__starting = true; $('gobtn').textContent = 'Cargando Csound…';
+  try { await audioStart(); await addObj('esfera', SPOT[0][0], SPOT[0][1], true); await addObj('toro', SPOT[1][0], SPOT[1][1], true); await addObj('cono', SPOT[2][0], SPOT[2][1], true); select(OBJ[0]); window.__ready = true; window.__api = { OBJ, addObj, select, run, showTab, delObj }; }
+  catch (e) { $('gobtn').textContent = 'No se pudo iniciar el audio: ' + e.message; window.__starting = false; return; }
+  $('go').style.display = 'none'; };
+$('go').addEventListener('click', window.start);
+</script>
+</body>
+</html>

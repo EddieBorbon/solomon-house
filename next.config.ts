@@ -39,6 +39,7 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: '/escultura', destination: '/concepto/escultura/index.html', permanent: false },
+      { source: '/taller', destination: '/concepto/escultura/taller.html', permanent: false },
     ];
   },
   // Configuración de headers
