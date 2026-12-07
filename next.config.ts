@@ -35,6 +35,12 @@ const nextConfig: NextConfig = {
   assetPrefix: process.env.NODE_ENV === 'production' ? '' : '',
   // Configuración para manejar errores 404
   trailingSlash: false,
+  // Prueba de concepto estática (public/concepto/escultura)
+  async redirects() {
+    return [
+      { source: '/escultura', destination: '/concepto/escultura/index.html', permanent: false },
+    ];
+  },
   // Configuración de headers
   async headers() {
     return [
