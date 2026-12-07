@@ -36,6 +36,12 @@
   #st.err { color: #ff8a8a; }
   #lv { height: 6px; background: #1b2540; border-radius: 6px; overflow: hidden; margin-top: 10px; } #lv i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #4cc9f0, #ffcf6b); }
   #none { font-size: 14px; color: #9fb0d0; line-height: 1.5; }
+  #tools { left: 234px; top: 92px; padding: 8px 10px; display: flex; gap: 6px; align-items: center; }
+  #tools button { font: 600 13px Arial; padding: 7px 11px; border-radius: 6px; border: 1px solid #2a3654; background: #0b1222; color: #9fb0d0; cursor: pointer; }
+  #tools button kbd { font: 11px Consolas, monospace; color: #6f7f9f; margin-left: 5px; }
+  #tools button.on { background: #ffcf6b; color: #04060b; border-color: #ffcf6b; } #tools button.on kbd { color: #04060b; }
+  #tools button:disabled { opacity: .4; cursor: default; }
+  #lib { width: 100%; box-sizing: border-box; margin-bottom: 8px; padding: 7px 8px; border-radius: 6px; border: 1px solid #2a3654; background: #0b1222; color: #e8ecf4; font: 13.5px Arial; cursor: pointer; }
   #hint { position: fixed; left: 50%; transform: translateX(-50%); bottom: 16px; font-size: 13px; color: #9fb0d0; background: rgba(8, 12, 22, .85); padding: 7px 14px; border-radius: 8px; white-space: nowrap; pointer-events: none; }
   .tag { position: fixed; transform: translate(-50%, 0); font-size: 12px; padding: 2px 8px; border-radius: 5px; background: rgba(8, 12, 22, .8); border: 1px solid #2a3654; color: #9fb0d0; white-space: nowrap; pointer-events: none; }
   .tag.on { border-color: #ffcf6b; color: #ffcf6b; }
@@ -62,16 +68,20 @@
     <div class="row"><span>aristas</span><input type="range" min="0" max="1" step="0.001" data-k="sharp"><em>aristas()</em></div>
     <div id="tabs"><button data-t="hydra" class="on">Hydra · la piel</button><button data-t="csound">Csound · el sonido</button></div>
     <div id="what"></div>
+    <select id="lib" title="Códigos listos para probar"></select>
     <textarea id="code" spellcheck="false"></textarea>
     <div id="bar"><button id="run">▶ Ejecutar (Ctrl + Enter)</button><button id="rst" class="sec">Restaurar</button><button id="del" class="del">Eliminar</button></div>
     <div id="lv"><i></i></div>
     <div id="st"></div>
   </div>
 </div>
-<div id="hint">Arrastra un objeto para moverlo · arrastra el fondo para girar · rueda para acercar</div>
-<div id="go"><b>Taller de escultura sonora</b><span class="tx">Prueba de concepto de La Casa de Salomón. Coloca objetos sonoros, deforma su forma y edita en vivo su piel (código Hydra) y su sonido (código Csound). Con sonido: mejor con audífonos.<br>Es una pieza aparte del editor: no guarda nada y es para una sola persona.</span><span id="gobtn">Clic para iniciar</span><a href="/" onclick="event.stopPropagation()">← volver a salomonhouse.space</a></div>
+<div class="box" id="tools"><button data-m="translate" class="on" title="Mover el objeto en el espacio">Mover<kbd>G</kbd></button><button data-m="rotate" title="Rotar el objeto">Rotar<kbd>R</kbd></button><button data-m="scale" title="Escalar: más grande suena más fuerte">Escalar<kbd>X</kbd></button><button id="tdrop" title="Soltar la selección">Soltar<kbd>Esc</kbd></button><button id="tdel" title="Eliminar el objeto">Eliminar<kbd>Supr</kbd></button></div>
+<div id="hint">Clic en un objeto: aparece su gizmo · G mover · R rotar · X escalar · arrastra el fondo para girar · rueda para acercar</div>
+<div id="go"><b>Taller de escultura sonora</b><span class="tx">Prueba de concepto de La Casa de Salomón. Coloca objetos sonoros, muévelos, rótalos y escálalos con gizmos, deforma su forma y edita en vivo su piel (código Hydra) y su sonido (código Csound). Con sonido: mejor con audífonos.<br>Es una pieza aparte del editor: no guarda nada y es para una sola persona.</span><span id="gobtn">Clic para iniciar</span><a href="/" onclick="event.stopPropagation()">← volver a salomonhouse.space</a></div>
+<script type="importmap">{ "imports": { "three": "./three.module.js" } }</script>
 <script type="module">
-import * as THREE from './three.module.js';
+import * as THREE from 'three';
+import { TransformControls } from './TransformControls.js';
 import { Csound } from './csound.js';
 
 const $ = (id) => document.getElementById(id);
@@ -138,6 +148,105 @@ asig = (a1 + a2 + a3 + a4) * aenv`,
   .hue(() => estirar())
   .out()` },
 };
+// ---------- biblioteca: códigos listos para cargar en cualquier objeto ----------
+const LIB = {
+  hydra: [
+    ['Caleidoscopio', TYPES.esfera.hy],
+    ['Mosaico que late', TYPES.cubo.hy],
+    ['Triángulos con estela', TYPES.cono.hy],
+    ['Células', TYPES.toro.hy],
+    ['Píxeles de metal', TYPES.icosaedro.hy],
+    ['Franjas', `osc(30, 0.08, 0)
+  .thresh(() => 0.3 + nivel() * 0.4, 0.05)
+  .rotate(() => torcer() * 3.14)
+  .color(0.9, 0.95, 1)
+  .out()`],
+    ['Lava', `noise(3, 0.2).color(1, 0.3, 0.05).contrast(2.2)
+  .modulate(noise(8, 0.1), () => 0.1 + nivel() * 0.5)
+  .saturate(1.6)
+  .out()`],
+    ['Túnel con retroalimentación', `shape(6, 0.2, 0.3).color(0.4, 0.8, 1)
+  .add(src(o0).scale(() => 1.03 + nivel() * 0.08).rotate(0.03), 0.8)
+  .out()`],
+    ['Anillos', `shape(64, () => 0.2 + nivel() * 0.5, 0.4).repeat(2, 2)
+  .modulateScale(osc(6, 0.2), () => 0.3 + torcer())
+  .color(0.3, 0.9, 1)
+  .out()`],
+    ['Gradiente vivo', `gradient(0.3)
+  .hue(() => time * 0.05 + estirar())
+  .modulate(noise(2, 0.2), () => nivel())
+  .saturate(1.4)
+  .out()`],
+    ['Rejilla', `shape(4, 0.9, 0.01).invert()
+  .repeat(() => 4 + Math.floor(aristas() * 10), 8)
+  .color(0.2, 1, 0.7)
+  .modulateScrollY(osc(2, 0.2), () => nivel() * 0.4)
+  .out()`],
+    ['Monocromo que respira', `osc(6, 0.03, 0)
+  .modulate(noise(2, 0.1), 0.6)
+  .saturate(0).contrast(1.8)
+  .brightness(() => nivel() * 0.5 - 0.15)
+  .out()`],
+    ['Dos capas', `osc(10, 0.1, 1)
+  .mask(shape(3, 0.6, 0.1).repeat(4, 2))
+  .add(noise(20, 0.5).thresh(0.6).color(1, 0.8, 0.3), () => nivel())
+  .rotate(() => rugosidad())
+  .out()`],
+  ],
+  csound: [
+    ['FM clásica', TYPES.esfera.cs],
+    ['Cuadrada con AM', TYPES.cubo.cs],
+    ['Membrana', TYPES.cono.cs],
+    ['Cuerda filtrada', TYPES.toro.cs],
+    ['Campana metálica', TYPES.icosaedro.cs],
+    ['Órgano aditivo', `; órgano: cuatro armónicos, aristas = brillo, torcer = trémolo
+kf = ibase * pow(2, (kestirar - 0.5) * 2)
+a1 oscili 0.18, kf
+a2 oscili 0.12 * (1 - krugosidad * 0.5), kf * 2
+a3 oscili 0.1 * karistas, kf * 3
+a4 oscili 0.08 * karistas, kf * 4
+ktr oscili ktorcer * 0.5, 6
+asig = (a1 + a2 + a3 + a4) * (1 - ktr)`],
+    ['Viento', `; viento: ruido por un filtro que se mueve
+anz noise 0.6, 0
+klfo oscili 0.5, 0.2 + 2 * ktorcer
+kfc = ibase * (2 + 6 * kestirar) * (1 + 0.5 * klfo)
+asig butterbp anz, kfc, kfc * (0.05 + 0.6 * krugosidad)
+asig = asig * (5 + 4 * karistas)`],
+    ['Pulso grave', `; pulso grave: torcer = velocidad, aristas = golpe más seco
+aph phasor 1 + 5 * ktorcer
+aenv = exp(-aph * (4 + 10 * karistas))
+kf = ibase * 0.5 * pow(2, (kestirar - 0.5) * 2)
+asub oscili 0.5, kf
+asq vco2 0.2 * krugosidad, kf * 2, 10
+asig = (asub + asq) * aenv`],
+    ['Granos', `; granos: notas muy cortas a alturas al azar
+aph phasor 8 + 30 * ktorcer
+aenv = exp(-aph * (4 + 8 * karistas))
+krnd randh 1, 8 + 30 * ktorcer
+kf = ibase * pow(2, (kestirar - 0.5) * 2) * (1 + (0.5 + krugosidad) * abs(krnd))
+asin oscili 0.35, kf
+asig = asin * aenv`],
+    ['Modulación en anillo', `; anillo: dos osciladores multiplicados
+kf = ibase * pow(2, (kestirar - 0.5) * 2)
+acar oscili 0.5, kf
+amod oscili 1, kf * (1.5 + 2 * krugosidad) + 30 * ktorcer
+arm = acar * amod
+asig butterlp arm, 600 + 8000 * karistas`],
+    ['Sirena', `; sirena: la altura sube y baja sola
+kgl oscili 1, 0.1 + 1.5 * ktorcer
+kf = ibase * pow(2, (kestirar - 0.5) * 2 + kgl * (0.3 + krugosidad))
+asw vco2 0.25, kf
+asig moogladder asw, 800 + 5000 * karistas, 0.4`],
+    ['Acorde', `; acorde: tres sierras y un filtro que respira
+kf = ibase * pow(2, (kestirar - 0.5) * 2)
+a1 vco2 0.12, kf
+a2 vco2 0.12, kf * (1.25 + 0.02 * krugosidad)
+a3 vco2 0.12, kf * (1.5 - 0.02 * krugosidad)
+klfo oscili 0.5, 0.3 + 3 * ktorcer
+asig moogladder a1 + a2 + a3, 500 + 4000 * karistas * (0.6 + 0.4 * klfo), 0.3`],
+  ],
+};
 const WHAT = {
   hydra: 'Código Hydra de este objeto. Funciones propias: nivel() es el volumen del objeto; estirar(), torcer(), rugosidad() y aristas() son su forma.',
   csound: 'Cuerpo del instrumento Csound de este objeto. Debe dejar el sonido en asig. Variables: ibase (altura), kestirar, ktorcer, krugosidad, karistas (0 a 1).',
@@ -158,6 +267,12 @@ function camUpd() { cam.position.set(orb.tx + orb.r * Math.sin(orb.th) * Math.co
 { const n = 1200, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { p[i * 3] = (Math.random() - .5) * 36; p[i * 3 + 1] = Math.random() * 12; p[i * 3 + 2] = (Math.random() - .5) * 36; }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0x8fb4ff, size: 0.04, transparent: true, opacity: 0.6 }))); }
 const selRing = new THREE.Mesh(new THREE.RingGeometry(1.55, 1.68, 64), new THREE.MeshBasicMaterial({ color: 0xffcf6b, side: THREE.DoubleSide, transparent: true, opacity: 0.9 })); selRing.rotation.x = -Math.PI / 2; selRing.visible = false; scene.add(selRing);
+const tc = new TransformControls(cam, canvas); tc.setSize(0.85); tc.setSpace('world'); scene.add(tc.getHelper());
+let gizmoDrag = false; tc.addEventListener('dragging-changed', (e) => { gizmoDrag = e.value; });
+tc.addEventListener('objectChange', () => { const g = tc.object; if (!g) return;
+  g.position.x = Math.max(-12, Math.min(12, g.position.x)); g.position.z = Math.max(-12, Math.min(12, g.position.z)); g.position.y = Math.max(0.3, Math.min(9, g.position.y));
+  ['x', 'y', 'z'].forEach((k) => { g.scale[k] = Math.max(0.3, Math.min(3, Math.abs(g.scale[k]))); }); });
+function setMode(m) { tc.setMode(m); tc.setSpace(m === 'translate' ? 'world' : 'local'); document.querySelectorAll('#tools button[data-m]').forEach((b) => b.classList.toggle('on', b.dataset.m === m)); }
 const ICO = (() => { const p = new THREE.IcosahedronGeometry(1, 0).attributes.position.array, n = [];
   for (let i = 0; i < p.length; i += 9) { const v = new THREE.Vector3(p[i] + p[i + 3] + p[i + 6], p[i + 1] + p[i + 4] + p[i + 7], p[i + 2] + p[i + 5] + p[i + 8]).normalize(); n.push(v.x, v.y, v.z); } return n; })();
 // radio de cada forma en la dirección (x, y, z); las aristas mezclan entre la esfera y la forma ideal
@@ -267,7 +382,7 @@ async function addObj(type, x, z, quiet) {
   const tex = new THREE.CanvasTexture(o.hy.cv); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = tex.wrapT = THREE.RepeatWrapping; if (type !== 'toro') tex.repeat.set(2, 1); else tex.repeat.set(4, 1);
   o.tex = tex;
   o.mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: 0.8, roughness: 0.45, metalness: 0.1, flatShading: type === 'icosaedro' }));
-  o.mesh.position.set(x, 1.6, z); o.mesh.userData.o = o; o.mesh.scale.setScalar(0.01); scene.add(o.mesh);
+  o.grp = new THREE.Group(); o.grp.position.set(x, 1.6, z); o.grp.add(o.mesh); o.mesh.userData.o = o; o.mesh.scale.setScalar(0.01); scene.add(o.grp);
   o.tag = document.createElement('div'); o.tag.className = 'tag'; o.tag.textContent = o.name; document.body.appendChild(o.tag);
   OBJ.push(o);
   runHydra(o, T.hy);
@@ -278,7 +393,8 @@ async function addObj(type, x, z, quiet) {
 }
 async function delObj(o) {
   if (o.playing) await cs.inputMessage(`i -${10 + o.slot} 0 0`);
-  scene.remove(o.mesh); o.geo.dispose(); o.mesh.material.dispose(); o.tex.dispose(); o.tag.remove();
+  if (sel === o) select(null);
+  scene.remove(o.grp); o.geo.dispose(); o.mesh.material.dispose(); o.tex.dispose(); o.tag.remove();
   OBJ.splice(OBJ.indexOf(o), 1); if (sel === o) select(null); palUpd();
 }
 function palUpd() { $('lim').textContent = OBJ.length + ' de ' + MAX + ' objetos' + (OBJ.length >= MAX ? ' · elimina uno para añadir otro' : ''); }
@@ -286,13 +402,18 @@ const codeEl = $('code'), stEl = $('st');
 function say(t, err) { stEl.className = err ? 'err' : ''; stEl.textContent = t || ''; }
 function select(o) {
   sel = o; $('none').style.display = o ? 'none' : ''; $('sel').style.display = o ? '' : 'none'; selRing.visible = !!o;
+  if (o) tc.attach(o.grp); else tc.detach(); $('tdrop').disabled = $('tdel').disabled = !o;
   OBJ.forEach((x) => x.tag.classList.toggle('on', x === o));
   if (!o) return;
   $('nm').textContent = o.name; $('fam').textContent = TYPES[o.type].fam + ' · ' + Math.round(o.freq) + ' Hz';
   document.querySelectorAll('#ed input[type=range]').forEach((el) => (el.value = o.p[el.dataset.k]));
   showTab(tab); say('');
 }
-function showTab(t) { tab = t; document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === t)); $('what').textContent = WHAT[t]; if (sel) codeEl.value = t === 'hydra' ? (sel.hyDraft ?? sel.hyCode) : (sel.csDraft ?? sel.csCode); }
+function showTab(t) { tab = t; document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === t)); $('what').textContent = WHAT[t]; libFill(); if (sel) codeEl.value = t === 'hydra' ? (sel.hyDraft ?? sel.hyCode) : (sel.csDraft ?? sel.csCode); }
+const libEl = $('lib');
+function libFill() { libEl.innerHTML = '<option value="">Biblioteca · elige un ' + (tab === 'hydra' ? 'código Hydra' : 'instrumento Csound') + ' listo…</option>' + LIB[tab].map((p, i) => '<option value="' + i + '">' + p[0] + '</option>').join(''); }
+async function usePreset(i) { const p = LIB[tab][i]; if (!sel || !p) return; codeEl.value = p[1]; await run(); }
+libEl.addEventListener('change', () => { if (libEl.value !== '') usePreset(+libEl.value); });
 codeEl.addEventListener('input', () => { if (sel) sel[tab === 'hydra' ? 'hyDraft' : 'csDraft'] = codeEl.value; });
 document.querySelectorAll('#tabs button').forEach((b) => b.addEventListener('click', () => { showTab(b.dataset.t); say(''); }));
 async function run() {
@@ -304,21 +425,26 @@ $('run').addEventListener('click', run);
 codeEl.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); run(); } e.stopPropagation(); });
 $('rst').addEventListener('click', () => { if (!sel) return; codeEl.value = TYPES[sel.type][tab === 'hydra' ? 'hy' : 'cs']; run(); });
 $('del').addEventListener('click', () => sel && delObj(sel));
+$('tdel').addEventListener('click', () => sel && delObj(sel)); $('tdrop').addEventListener('click', () => select(null));
+document.querySelectorAll('#tools button[data-m]').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.m)));
+addEventListener('keydown', (e) => { if (/^(TEXTAREA|INPUT|SELECT)$/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key.toLowerCase();
+  if (k === 'g') setMode('translate'); else if (k === 'r') setMode('rotate'); else if (k === 'x') setMode('scale');
+  else if (k === 'escape') select(null); else if ((k === 'delete' || k === 'backspace') && sel) { e.preventDefault(); delObj(sel); } });
 document.querySelectorAll('#ed input[type=range]').forEach((el) => el.addEventListener('input', () => { if (!sel) return; sel.p[el.dataset.k] = +el.value; cs.setControlChannel(el.dataset.k + sel.slot, +el.value); }));
 Object.entries(TYPES).forEach(([id, T]) => { const b = document.createElement('button'); b.innerHTML = T.name + '<small>' + T.fam + '</small>'; b.dataset.type = id;
   b.addEventListener('click', () => { if (!ready || OBJ.length >= MAX) return; const q = SPOT[freeSlot() - 1]; addObj(id, q[0], q[1]); }); $('palb').appendChild(b); });
 
 // ---------- ratón: mover objetos, girar la vista ----------
-const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -1.6), hit = new THREE.Vector3();
-let drag = null, orbit = null, moved = false;
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
+let orbit = null, moved = false;
 const setMouse = (e) => { mouse.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(mouse, cam); };
-canvas.addEventListener('pointerdown', (e) => { setMouse(e); moved = false; const h = ray.intersectObjects(OBJ.map((o) => o.mesh))[0];
-  if (h) { const o = h.object.userData.o; select(o); ray.ray.intersectPlane(plane, hit); drag = { o, dx: o.mesh.position.x - hit.x, dz: o.mesh.position.z - hit.z }; } else orbit = { x: e.clientX, y: e.clientY };
-  canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointerdown', (e) => { if (gizmoDrag || tc.axis) return;   // el gizmo tiene prioridad
+  setMouse(e); moved = false; const h = ray.intersectObjects(OBJ.map((o) => o.mesh))[0];
+  if (h) select(h.object.userData.o); else { orbit = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); } });
 canvas.addEventListener('pointermove', (e) => { moved = true;
-  if (drag) { setMouse(e); if (ray.ray.intersectPlane(plane, hit)) { drag.o.mesh.position.x = Math.max(-12, Math.min(12, hit.x + drag.dx)); drag.o.mesh.position.z = Math.max(-12, Math.min(12, hit.z + drag.dz)); } }
-  else if (orbit) { orb.th -= (e.clientX - orbit.x) * 0.006; orb.ph = Math.max(0.05, Math.min(1.35, orb.ph + (e.clientY - orbit.y) * 0.005)); orbit.x = e.clientX; orbit.y = e.clientY; } });
-canvas.addEventListener('pointerup', () => { if (orbit && !moved) select(null); drag = orbit = null; });
+  if (orbit) { orb.th -= (e.clientX - orbit.x) * 0.006; orb.ph = Math.max(0.05, Math.min(1.35, orb.ph + (e.clientY - orbit.y) * 0.005)); orbit.x = e.clientX; orbit.y = e.clientY; } });
+canvas.addEventListener('pointerup', () => { if (orbit && !moved) select(null); orbit = null; });
 canvas.addEventListener('wheel', (e) => { e.preventDefault(); orb.r = Math.max(5, Math.min(28, orb.r * (1 + e.deltaY * 0.001))); }, { passive: false });
 
 // ---------- bucle ----------
@@ -336,18 +462,18 @@ function frame(now) {
     const s = o.mesh.scale.x; o.mesh.scale.setScalar(s + (1 - s) * 0.1);
     o.mesh.rotation.y = time * 0.3 + o.slot; o.mesh.rotation.x = o.type === 'toro' ? 0.9 + Math.sin(time * 0.3) * 0.15 : Math.sin(time * 0.23 + o.slot) * 0.12;
     if (chan) {   // dónde suena: paneo y distancia según la cámara; y el volumen real que devuelve Csound
-      v3.copy(o.mesh.position).applyMatrix4(cam.matrixWorldInverse); const d = v3.length();
-      cs.setControlChannel('pan' + o.slot, 0.5 + 0.45 * (v3.x / Math.max(d, 0.001))); cs.setControlChannel('gan' + o.slot, (v3.z > 0 ? 0.7 : 1) * 4.2 / (4.2 + d));
+      v3.copy(o.grp.position).applyMatrix4(cam.matrixWorldInverse); const d = v3.length(), big = Math.min(1.8, (o.grp.scale.x + o.grp.scale.y + o.grp.scale.z) / 3);
+      cs.setControlChannel('pan' + o.slot, 0.5 + 0.45 * (v3.x / Math.max(d, 0.001))); cs.setControlChannel('gan' + o.slot, (v3.z > 0 ? 0.7 : 1) * big * 4.2 / (4.2 + d));
       cs.getControlChannel('niv' + o.slot).then((v) => { const n = Math.min(1, (v || 0) * 3.6); o.lv += (n - o.lv) * (n > o.lv ? 0.6 : 0.25); }).catch(() => {});
     }
-    v3.copy(o.mesh.position); v3.y -= 1.9; v3.project(cam); o.tag.style.display = v3.z < 1 ? '' : 'none'; o.tag.style.left = ((v3.x * 0.5 + 0.5) * innerWidth) + 'px'; o.tag.style.top = ((-v3.y * 0.5 + 0.5) * innerHeight) + 'px';
+    v3.copy(o.grp.position); v3.y -= 0.2 + 1.7 * o.grp.scale.y; v3.project(cam); o.tag.style.display = v3.z < 1 ? '' : 'none'; o.tag.style.left = ((v3.x * 0.5 + 0.5) * innerWidth) + 'px'; o.tag.style.top = ((-v3.y * 0.5 + 0.5) * innerHeight) + 'px';
   });
-  if (sel) { selRing.position.set(sel.mesh.position.x, 0.02, sel.mesh.position.z); $('lv').firstChild.style.width = sel.lv * 100 + '%'; }
+  if (sel) { selRing.position.set(sel.grp.position.x, 0.02, sel.grp.position.z); selRing.scale.setScalar(Math.max(sel.grp.scale.x, sel.grp.scale.z)); $('lv').firstChild.style.width = sel.lv * 100 + '%'; }
   renderer.render(scene, cam);
 }
 requestAnimationFrame(frame);
 window.start = async () => { if (window.__starting) return; window.__starting = true; $('gobtn').textContent = 'Cargando Csound…';
-  try { await audioStart(); await addObj('esfera', SPOT[0][0], SPOT[0][1], true); await addObj('toro', SPOT[1][0], SPOT[1][1], true); await addObj('cono', SPOT[2][0], SPOT[2][1], true); select(OBJ[0]); window.__ready = true; window.__api = { OBJ, addObj, select, run, showTab, delObj }; }
+  try { await audioStart(); await addObj('esfera', SPOT[0][0], SPOT[0][1], true); await addObj('toro', SPOT[1][0], SPOT[1][1], true); await addObj('cono', SPOT[2][0], SPOT[2][1], true); select(OBJ[0]); window.__ready = true; window.__api = { OBJ, addObj, select, run, showTab, delObj, tc, setMode, LIB, usePreset }; }
   catch (e) { $('gobtn').textContent = 'No se pudo iniciar el audio: ' + e.message; window.__starting = false; return; }
   $('go').style.display = 'none'; };
 $('go').addEventListener('click', window.start);
